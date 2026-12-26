@@ -31,3 +31,9 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub a volte risponde "riprova più tardi": secondo tentativo dopo 30 secondi
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
