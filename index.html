@@ -31,6 +31,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ff
 #old{background:#fff;color:#8a0f1c;padding:12px 14px;font-weight:600}
 .map{width:100%;height:auto;display:block;background:var(--deep)}
 .map text{font:600 15px Archivo,sans-serif;fill:#fff}
+.pt{cursor:pointer}.pt:hover .dot,.pt[aria-pressed=true] .dot{stroke:#ffd23f;stroke-width:5}.pt:hover text,.pt[aria-pressed=true] text{fill:#ffd23f}.pt:focus{outline:none}.pt:focus-visible .hit{stroke:#ff9a9a;stroke-width:4}
+.hero #pin{margin-top:12px;max-width:68ch}#glance{border-top:1px solid #2f7683;margin-top:18px;padding-top:4px}.hero #glance p{margin-top:10px;max-width:none}#glance a{text-decoration-color:#7fb4bc}
 .map .on{fill:#10262b}
 .odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:30px;margin-bottom:32px}
 .odds b{display:block;font-size:clamp(54px,7vw,84px);line-height:1;font-weight:800;font-stretch:80%;font-variant-numeric:tabular-nums}
@@ -73,7 +75,7 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 #news a{font-weight:600;line-height:1.35;text-decoration:none}#news a:hover{text-decoration:underline}
 #news details ul{list-style:none;margin:0;padding:0 0 0 16px;border-left:3px solid var(--line)}#news details li:last-child{border:0}#news summary{font-size:15px;margin:0}
 #news small{display:block;color:var(--soft);font-size:14px}
-@media(max-width:860px){.map text{font-size:24px}.q>summary,.q.s>summary{grid-template-columns:minmax(0,1fr) auto 24px}.q.s h3{grid-column:1/3}.q>summary p{grid-column:1/-1;grid-row:2}.q.f>summary{grid-template-columns:minmax(0,1fr) 24px}.time li{grid-template-columns:minmax(0,1fr)}.src td:nth-child(2),.src th:nth-child(2){display:none}.hero .in,.sig{grid-template-columns:minmax(0,1fr)}#news{columns:1}}
+@media(max-width:860px){.map text{font-size:24px}.q>summary,.q.s>summary{grid-template-columns:minmax(0,1fr) auto 24px}.q.s h3{grid-column:1/3}.q>summary p{grid-column:1/-1;grid-row:2}.q.f>summary{grid-template-columns:minmax(0,1fr) 24px}.time li{grid-template-columns:minmax(0,1fr)}.src td:nth-child(2),.src th:nth-child(2){display:none}.hero .in,.sig{grid-template-columns:minmax(0,1fr)}#glance{display:none}#news{columns:1}}
 </style></head><body>
 
 <header class="band hero" id="inizio"><div class="in"><h1>Gli Stati Uniti stanno per invadere Cuba?</h1><div>
@@ -86,8 +88,10 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <button id="now">Aggiorna ora</button> <button id="bell" aria-pressed="false" hidden>Avvisami</button> <button id="share">Condividi la pagina</button> <p id="shared" role="status" class="when" style="margin-top:10px"></p>
 <p id="old" hidden></p>
 </div>
-<figure><svg class="map" id="map" viewBox="0 0 720 636" role="img" aria-label="Mappa schematica di Cuba e della Florida: Tampa con gli aerei cisterna, Miami, L'Avana, Guantánamo e il punto in cui è stata vista la nave americana"></svg>
-<figcaption id="cap">Mappa schematica, posizioni approssimate.</figcaption></figure>
+<figure><svg class="map" id="map" viewBox="0 0 720 636" role="group" aria-label="Mappa schematica di Cuba e della Florida: Tampa con gli aerei cisterna, Miami, L'Avana, Guantánamo e il punto in cui è stata vista la nave americana"></svg>
+<p id="pin" role="status">Tocca un punto della mappa per sapere che cosa succede lì.</p>
+<figcaption id="cap">Mappa schematica, posizioni approssimate.</figcaption>
+<div id="glance" hidden></div></figure>
 </div></header>
 <nav class="nav" aria-label="Sezioni"><div class="in"><a href="#inizio">Inizio</a><a href="#quadro">Il quadro</a><a href="#notizie">Notizie</a><a href="#previsioni">Previsioni</a><a href="#forze">Forze</a><a href="#scenari">Scenari</a><a href="#segnali">Segnali</a><a href="#cronologia">Cronologia</a><a href="#domande">Domande</a><a href="#fonti">Fonti</a></div></nav>
 
@@ -200,19 +204,6 @@ const REVIEWED=new Date(2026,11,26,23,10);
 const age=Math.floor((Date.now()-REVIEWED)/864e5);
 if(age>=2){$('answer').textContent='Al 26 dicembre no. Da allora questa risposta non è stata rivista.';$('old').hidden=false;$('old').textContent=`Attenzione: testi e segnali non vengono rivisti da ${age} giorni. Guarda le previsioni e le notizie qui sotto.`}
 
-// Mappa: longitudine e latitudine approssimate, disegno schematico
-const X=l=>(l+85.6)*62,Y=l=>(28.6-l)*64;
-{const P=a=>'M'+a.map(([x,y])=>X(x).toFixed(1)+' '+Y(y).toFixed(1)).join('L')+'Z',m=$('map');
-const cuba=[[-84.95,21.87],[-84.4,22.15],[-84.0,22.65],[-83.3,22.97],[-82.4,23.15],[-81.55,23.13],[-81.1,23.1],[-80.5,22.95],[-79.9,22.8],[-79.3,22.4],[-78.7,22.3],[-77.9,21.95],[-77.2,21.65],[-76.6,21.28],[-75.75,21.1],[-75.6,20.72],[-74.9,20.68],[-74.15,20.25],[-74.4,20.07],[-75.1,19.9],[-76.2,19.97],[-77.7,19.84],[-77.2,20.3],[-77.1,20.65],[-77.9,20.7],[-78.5,21.05],[-78.8,21.6],[-79.9,21.72],[-80.5,22.05],[-81.2,22.1],[-81.85,22.2],[-81.8,22.6],[-82.7,22.7],[-83.4,22.2],[-84.1,21.95],[-84.5,21.78]];
-const isla=[[-83.1,21.55],[-82.95,21.9],[-82.65,21.85],[-82.55,21.6],[-82.85,21.45]];
-const fl=[[-82.65,28.75],[-82.68,28.3],[-82.8,27.85],[-82.55,27.35],[-82.1,26.75],[-81.85,26.4],[-81.7,25.95],[-81.15,25.7],[-81.1,25.15],[-80.5,25.2],[-80.3,25.5],[-80.13,25.8],[-80.03,26.9],[-80.3,27.6],[-80.6,28.2],[-80.55,28.45],[-80.75,28.75]];
-for(const a of[cuba,isla,fl]){m.append(s('path',{d:P(a),fill:'#04323b',transform:'translate(5 7)'}),s('path',{d:P(a),fill:'#f3dfb4'}))}
-for(const[x,y]of[[-80.7,24.9],[-81.1,24.7],[-81.5,24.62],[-81.8,24.55]])m.append(s('circle',{cx:X(x),cy:Y(y),r:3,fill:'#f3dfb4'}));
-const pt=(x,y,t,dx,dy,a,c,up)=>{m.append(s('circle',{cx:X(x),cy:Y(y),r:c?8:5,fill:c||'#10262b',stroke:'#fff','stroke-width':2}));t.split('|').forEach((q,i,l)=>m.append(s('text',{x:X(x)+dx,y:Y(y)+dy,dy:(up?i-l.length+1:i)*1.2+'em','text-anchor':a},q)))};
-pt(-82.5,27.85,'Tampa:|aerei cisterna',-28,2,'end','#ff5a68');pt(-80.2,25.77,'Miami',14,5,'start');pt(-82.38,23.12,"L'Avana",-6,-14,'end');
-pt(-76.6,21.5,'Nave USA vista|il 24 dicembre',46,-15,'middle','#ff5a68',1);
-pt(-75.12,19.93,'Guantánamo:|esercitazioni',-8,30,'end','#ff5a68');
-m.append(s('text',{x:X(-79.6),y:Y(24.1)},'Stretto della Florida'),s('text',{x:X(-79.7),y:Y(22.2)+3,class:'on','text-anchor':'middle',style:'fill:#10262b'},'Cuba'),s('g',{id:'planes'}))}
 // Aerei militari dell'ultima lettura: triangoli gialli orientati secondo la rotta
 function planes(c){const l=c?.pos,ok=l&&Date.now()-c.at<108e5;$('planes').replaceChildren(...ok?l.map(([a,b,d,n])=>{const g=s('path',{d:'M0-13L9 10L0 5L-9 10Z',fill:'#ffd23f',stroke:'#10262b','stroke-width':1.5,transform:`translate(${X(b)} ${Y(a)}) rotate(${d||0})`});g.append(s('title',{},n));return g}):[]);
  $('cap').textContent='Mappa schematica, posizioni approssimate. '+(ok?l.length?`In giallo gli aerei militari che trasmettevano la posizione tra Cuba e il sud della Florida (${ora(c.at)}).`:`Nessun aereo militare trasmetteva la posizione tra Cuba e il sud della Florida (${ora(c.at)}).`:'')}
@@ -221,6 +212,27 @@ function planes(c){const l=c?.pos,ok=l&&Date.now()-c.at<108e5;$('planes').replac
 const AJ=['Al Jazeera, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far'],CBS=['CBS News, 22 dicembre','https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/'],NBC=['NBC News, 24 dicembre','https://www.nbcnews.com/politics/donald-trump/trump-decide-military-action-cuba-weapons-rcna616313'],NBC2=['NBC News, 26 dicembre','https://nbcnews.com/world/cuba/us-warship-spotted-cuba-trump-weighs-military-action-rcna616469'],ABC=['ABC News, 18 dicembre','https://abcnews.com/International/pentagon-ramps-military-planning-potential-operation-targeting-cuba/story?id=139050930'],
 AJS=['Al Jazeera, gli scenari, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios'],PBS=['PBS e PolitiFact, 18 dicembre','https://www.pbs.org/newshour/politics/as-trump-administration-rhetoric-against-cuba-rises-how-likely-is-the-u-s-to-invade'],USNI=['USNI News, 21 dicembre','https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026'],YAH=['International Business Times, 26 dicembre','https://www.yahoo.com/news/politics/articles/u-military-buildup-near-cuba-133842037.html'],FAA=['FAA, avviso 019','https://www.fly.faa.gov/adv/adv_otherdis?adv_date=12262026&advn=19'],MSN=['MS NOW, 26 dicembre','https://www.ms.now/news/mike-waltz-trump-cuba-us-military-action'],HILL=['The Hill, 26 dicembre','https://thehill.com/media/6302774-bannon-warns-trump-cuba-action/'],CIB=['CiberCuba, che cita il Washington Post, 26 dicembre','https://en.cibercuba.com/noticias/2026-12-26-u1-e207888-s27061-nid349206-eeuu-dejo-negociar-cangrejo-escaso-poder-dentro'],AFP=['AFP, 26 dicembre','https://www.yahoo.com/news/us/articles/us-military-repositions-key-aircraft-190655526.html'],USAT=['USA Today, 26 dicembre','https://www.yahoo.com/news/politics/articles/military-tankers-warship-stoke-fears-192918759.html'],SEN=['Antiwar.com, 28 aprile','https://news.antiwar.com/2026/04/28/senate-blocks-effort-to-prevent-trump-from-attacking-cuba/'],WIKI=['Wikipedia, 2026 in Cuba','https://en.wikipedia.org/wiki/2026_in_Cuba'],COL=['Ministero degli Esteri colombiano','https://cancilleria.gov.co/sala-de-prensa/noticias/colombia-anuncia-la-ruptura-de-relaciones-diplomaticas-con-cuba'],AJC=['Al Jazeera, 22 dicembre','https://www.aljazeera.com/news/2026/12/22/china-warns-the-us-over-threats-to-cuba-what-can-it-do'];
 const link=f=>f?el('a',{href:f[1],textContent:f[0]}):'';
+// Spiegazioni dei punti sulla mappa, scritte a mano
+const PIN={'Tampa':['Tampa','Qui e a Jacksonville sono arrivati in un giorno circa 20 aerei cisterna, che riforniscono altri aerei in volo. Il comando militare non dice il motivo.',AFP],
+'Miami':['Miami','I voli internazionali in arrivo seguono rotte obbligate sul mare per "operazioni speciali", fino alle 3 di notte del 27 dicembre, ora italiana. L\'avviso non cita Cuba.',FAA],
+"L'Avana":["L'Avana",'La capitale. Trinidad e Tobago ha ritirato i suoi diplomatici il 24 dicembre; la Colombia aveva rotto le relazioni il 15.',AJ],
+'Nave USA vista':['La nave americana','La USS Hershel "Woody" Williams, una base navale mobile con elicotteri, è stata filmata il 24 dicembre a circa 12 km dalla costa. Il 25 era già altrove, tra Cuba e Haiti; il 26 non era più rintracciabile.',NBC2],
+'Guantánamo':['Guantánamo','È la base americana sull\'isola. Il comando militare conferma esercitazioni marittime e anfibie anche qui vicino.',CBS]};
+// Mappa: longitudine e latitudine approssimate, disegno schematico
+const X=l=>(l+85.6)*62,Y=l=>(28.6-l)*64;
+{const P=a=>'M'+a.map(([x,y])=>X(x).toFixed(1)+' '+Y(y).toFixed(1)).join('L')+'Z',m=$('map');
+const cuba=[[-84.95,21.87],[-84.4,22.15],[-84.0,22.65],[-83.3,22.97],[-82.4,23.15],[-81.55,23.13],[-81.1,23.1],[-80.5,22.95],[-79.9,22.8],[-79.3,22.4],[-78.7,22.3],[-77.9,21.95],[-77.2,21.65],[-76.6,21.28],[-75.75,21.1],[-75.6,20.72],[-74.9,20.68],[-74.15,20.25],[-74.4,20.07],[-75.1,19.9],[-76.2,19.97],[-77.7,19.84],[-77.2,20.3],[-77.1,20.65],[-77.9,20.7],[-78.5,21.05],[-78.8,21.6],[-79.9,21.72],[-80.5,22.05],[-81.2,22.1],[-81.85,22.2],[-81.8,22.6],[-82.7,22.7],[-83.4,22.2],[-84.1,21.95],[-84.5,21.78]];
+const isla=[[-83.1,21.55],[-82.95,21.9],[-82.65,21.85],[-82.55,21.6],[-82.85,21.45]];
+const fl=[[-82.65,28.75],[-82.68,28.3],[-82.8,27.85],[-82.55,27.35],[-82.1,26.75],[-81.85,26.4],[-81.7,25.95],[-81.15,25.7],[-81.1,25.15],[-80.5,25.2],[-80.3,25.5],[-80.13,25.8],[-80.03,26.9],[-80.3,27.6],[-80.6,28.2],[-80.55,28.45],[-80.75,28.75]];
+for(const a of[cuba,isla,fl]){m.append(s('path',{d:P(a),fill:'#04323b',transform:'translate(5 7)'}),s('path',{d:P(a),fill:'#f3dfb4'}))}
+for(const[x,y]of[[-80.7,24.9],[-81.1,24.7],[-81.5,24.62],[-81.8,24.55]])m.append(s('circle',{cx:X(x),cy:Y(y),r:3,fill:'#f3dfb4'}));
+const pt=(x,y,t,dx,dy,a,c,up)=>{const n=t.split(':')[0].split('|')[0],i=PIN[n],g=s('g',{class:'pt',role:'button',tabindex:0,'aria-label':i[0],'aria-pressed':'false'});
+ g.append(s('circle',{class:'hit',cx:X(x),cy:Y(y),r:46,fill:'transparent'}),s('circle',{class:'dot',cx:X(x),cy:Y(y),r:c?9:6,fill:c||'#10262b',stroke:'#fff','stroke-width':2}));t.split('|').forEach((q,j,l)=>g.append(s('text',{x:X(x)+dx,y:Y(y)+dy,dy:(up?j-l.length+1:j)*1.2+'em','text-anchor':a},q)));
+ const go=()=>{for(const o of m.querySelectorAll('.pt'))o.setAttribute('aria-pressed',o==g);$('pin').replaceChildren(el('strong',{textContent:i[0]+'. '}),i[1]+' ',link(i[2]))};g.addEventListener('click',go);g.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}});m.append(g)};
+pt(-82.5,27.85,'Tampa:|aerei cisterna',-28,2,'end','#ff5a68');pt(-80.2,25.77,'Miami',14,5,'start');pt(-82.38,23.12,"L'Avana",-6,-14,'end');
+pt(-76.6,21.5,'Nave USA vista|il 24 dicembre',46,-15,'middle','#ff5a68',1);
+pt(-75.12,19.93,'Guantánamo:|esercitazioni',-8,30,'end','#ff5a68');
+m.append(s('text',{x:X(-79.6),y:Y(24.1)},'Stretto della Florida'),s('text',{x:X(-79.7),y:Y(22.2)+3,class:'on','text-anchor':'middle',style:'fill:#10262b'},'Cuba'),s('g',{id:'planes'}))}
 $('foSrc').append('Fonti: ',link(CBS),', ',link(AJS),'.');
 const SIG=[['Fa salire la tensione','hot',[
 ['Trump sta valutando un\'azione militare','Il 24 dicembre ha detto che lo si capirà nelle prossime settimane.',NBC],
@@ -326,6 +338,7 @@ function alarm(){const G=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda 
 // Il quadro: 0 nessun segnale, 1 da seguire, 2 allarme, null dato mancante. Le righe con H sono scritte a mano.
 const H=' (al 26 dicembre)',PL={'In Japan':'in Giappone','In the Arabian Sea':'nel Mar Arabico','In the Mediterranean Sea':'nel Mediterraneo','In the Red Sea':'nel Mar Rosso','In the Caribbean Sea':'nei Caraibi','In the Western Atlantic':'nell\'Atlantico occidentale','In the Atlantic Ocean':'nell\'Atlantico','In the Eastern Pacific':'nel Pacifico orientale','In the South China Sea':'nel Mar Cinese Meridionale','In the Philippine Sea':'nel Mare delle Filippine','In the Indian Ocean':'nell\'Oceano Indiano','In the North Sea':'nel Mare del Nord'},where=p=>PL[p]||(/Thailand/.test(p)?'in Thailandia':'')||p.replace(/^In (the )?/,'');
 const giorno=(d,y)=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'long',...y&&{year:'numeric'},timeZone:'America/New_York'});
+let glanceK='';
 function board(){const{fleet:n,flights:f,route:o,advisory:a,uk,canada:c}=sg||{},no='Dato non disponibile in questo momento.',big=last.filter(x=>x.k!='clash'),top=Math.max(...big.map(x=>x.p));
  const cv=n?.ships.filter(x=>/^CVN/.test(x.hull))||[],by={};for(const x of cv)(by[where(x.place)]??=[]).push(x);
  const near=n?.ships.filter(x=>n.near.includes(x.hull))||[],mil=sg?.aircraft,many=mil?.usual!=null&&mil.n>mil.peak&&mil.n>=mil.usual+5,old=n&&Date.now()-n.issued>12*864e5;
@@ -342,7 +355,9 @@ function board(){const{fleet:n,flights:f,route:o,advisory:a,uk,canada:c}=sg||{},
  ['Chi scommette',big.length?top>=HIGH?2:top>=.1||last.some(x=>x.day>=JUMP-1e-9)?1:0:null,big.length?big.map(x=>`${x.k=='strike'?'Attacco':'Invasione'} ${al(x.p)}`).join(', ').replace(', Inv',', inv')+` entro il ${giorno(big[0].end)}.`:no,'Una probabilità di almeno il 50%.']];
  const T=['Nessun segnale','Da seguire','Allarme'],k=i=>R.filter(x=>x[1]===i).length,m=k(null);
  $('count').textContent=`${k(2)?`${k(2)} in allarme`:'Nessun allarme'}, ${k(1)} da seguire, ${k(0)} senza segnali${m?`, ${m} senza dati`:''}.`;
- for(const[h,i,x,w]of R){let q=ROW[h];if(!q){q=ROW[h]={g:el('span'),p:el('p'),m:el('div')};q.m.append(...EX[h]||['Dettagli non ancora disponibili.']);$('board').append(el('details',{className:'q'},el('summary',{},el('h3',{textContent:h}),q.g,q.p),el('div',{className:'x'},el('p',{},el('strong',{textContent:'Sarebbe peggio con: '}),w),q.m)))}
+ const Z=[[2,'Allarme'],[1,'Da seguire'],[0,'Nessun segnale'],[null,'Senza dati']].map(([i,n])=>[n,R.filter(x=>x[1]===i)]).filter(x=>x[1].length),zk=JSON.stringify(Z.map(([n,l])=>[n,l.map(x=>x[0])]));
+ if(zk!=glanceK){glanceK=zk;$('glance').hidden=false;$('glance').replaceChildren(...Z.map(([n,l])=>el('p',{},el('strong',{textContent:`${n}: `}),...l.flatMap(([h],j)=>{const a=el('a',{href:'#quadro',textContent:h});a.onclick=e=>{e.preventDefault();const d=ROW[h].d;d.open=true;d.scrollIntoView({block:'center'});d.firstChild.focus({preventScroll:true})};return j?[', ',a]:[a]}))))}
+ for(const[h,i,x,w]of R){let q=ROW[h];if(!q){q=ROW[h]={g:el('span'),p:el('p'),m:el('div')};q.m.append(...EX[h]||['Dettagli non ancora disponibili.']);$('board').append(q.d=el('details',{className:'q'},el('summary',{},el('h3',{textContent:h}),q.g,q.p),el('div',{className:'x'},el('p',{},el('strong',{textContent:'Sarebbe peggio con: '}),w),q.m)))}
   q.g.className='tag t'+(i??'x');q.g.textContent=i==null?'Senza dati':T[i];q.p.textContent=x}}
 // Dettagli delle righe: aggiornati sul posto, così una riga aperta resta aperta
 const ROW={},EX={'Truppe in zona':[el('p',{textContent:'Marines e forze speciali si esercitano vicino a Guantánamo. Il Pentagono parla di addestramento marittimo e anfibio di routine e non commenta operazioni future.'}),el('small',{},link(CBS),', ',link(USAT))],'Diplomazia':[el('p',{textContent:'La Colombia ha rotto le relazioni il 15 dicembre, Trinidad e Tobago ha ritirato i diplomatici il 24. Cina, Russia, Messico e ONU criticano le minacce o chiedono moderazione. Secondo il Washington Post si sarebbe interrotto anche un canale riservato con il nipote di Raúl Castro.'}),el('small',{},link(AJ),', ',link(CIB))],'Chi scommette':[el('a',{href:'#previsioni',textContent:'Vedi previsioni e andamento'})]};
