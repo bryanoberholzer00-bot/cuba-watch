@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cuba, stato di allerta</title>
+<meta name="description" content="I segnali pubblici su un possibile intervento militare degli Stati Uniti a Cuba, con fonti, mercati di previsione e notizie aggiornate.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1719);--ink:light-dark(#10262b,#e8f1f0);--soft:light-dark(#4b6268,#a3b9bb);--line:light-dark(#cfdcdc,#2b4145);--sea:#0a5866;--deep:#074450;--land:#f3dfb4;--red:light-dark(#c8202f,#ff7a7a);--blue:light-dark(#0a5866,#74cdd8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,4vw,60px) max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:800;font-stretch:88%;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,34px);line-height:1.1;font-weight:750;font-stretch:90%;margin-bottom:8px}
+h3{font-size:18px;line-height:1.3}
+a{color:inherit;text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #ff9a9a;outline-offset:3px}
+.lead{max-width:66ch;color:var(--soft);margin-bottom:26px}
+.hero{background:var(--sea);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
+.hero p{margin-top:18px;max-width:56ch}
+.hero .when{font-size:14px;color:#cfe9ec}
+#old{background:#fff;color:#8a0f1c;padding:12px 14px;font-weight:600}
+.map{width:100%;height:auto;display:block;background:var(--deep)}
+.map text{font:600 15px Archivo,sans-serif;fill:#fff}
+.map .on{fill:#10262b}
+.odds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:30px;margin-bottom:32px}
+.odds b{display:block;font-size:clamp(54px,7vw,84px);line-height:1;font-weight:800;font-stretch:80%;font-variant-numeric:tabular-nums}
+.odds .bar{height:10px;background:var(--line);margin:12px 0}
+.odds i{display:block;height:100%;background:var(--red)}
+.odds small,.note{font-size:14px;color:var(--soft)}
+#state{font-weight:600;margin-bottom:22px}
+svg.ch{display:block;width:100%;height:270px}
+.ch text{font:13px Archivo,sans-serif;fill:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin-bottom:8px}
+.key span::before{content:"";display:inline-block;width:20px;height:4px;margin-right:8px;vertical-align:middle;background:var(--c)}
+.sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.sig h3{font-size:21px;padding-bottom:10px;border-bottom:3px solid currentColor}
+.sig .hot h3{color:var(--red)}
+.sig ul{list-style:none;margin:0;padding:0}
+.sig li{padding:14px 0;border-bottom:1px solid var(--line)}
+.sig strong{display:block;line-height:1.35}
+.sig a{font-size:14px;color:var(--blue)}
+.next{background:var(--deep);color:#fff}
+.next .lead{color:#cfe9ec}
+.next ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 36px}
+.next li strong{display:block;font-size:19px;line-height:1.3;margin-bottom:4px}
+.tabs{display:flex;gap:10px;margin-bottom:12px}
+button{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
+#news{list-style:none;padding:0;margin:0 0 14px;columns:2;column-gap:44px}
+#news li{break-inside:avoid;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#news a{font-weight:600;line-height:1.35;text-decoration:none}#news a:hover{text-decoration:underline}
+#news small{display:block;color:var(--soft);font-size:14px}
+.foot p{max-width:75ch;margin-bottom:12px}
+@media(max-width:860px){.hero .in,.sig{grid-template-columns:minmax(0,1fr)}#news{columns:1}}
+</style></head><body>
+
+<header class="band hero"><div class="in"><div>
+<h1>Gli Stati Uniti stanno per invadere Cuba?</h1>
+<p><strong>Al 26 dicembre non risulta alcuna invasione né un attacco. Il rischio però è reale:</strong> Trump ha detto che deciderà nelle prossime settimane se serve un'azione militare, e ci sono forze americane vicino all'isola.</p>
+<p class="when">Testi e segnali ricavati da articoli di stampa del 22-26 dicembre 2026. Mercati e notizie si aggiornano da soli.</p>
+<p id="old" hidden></p>
+</div>
+<svg class="map" id="map" viewBox="0 0 720 470" role="img" aria-label="Mappa schematica di Cuba e della Florida con Miami, L'Avana, Guantánamo e il punto in cui è stata vista la nave americana"></svg>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<h2>Quanto ci crede chi scommette</h2>
+<p class="lead">Prezzi di Polymarket letti come probabilità. Sono opinioni di chi rischia denaro, non previsioni ufficiali: reagiscono in fretta alle notizie e possono sbagliare. Un attacco aereo e un'invasione sono domande diverse.</p>
+<p id="state" role="status">Carico i prezzi…</p>
+<div class="odds" id="odds"></div>
+<div class="key"><span style="--c:var(--red)">Attacco aereo, missili o droni</span><span style="--c:var(--blue)">Invasione di terra</span></div>
+<svg class="ch" id="chart" role="img" aria-label="Andamento delle probabilità negli ultimi 30 giorni"></svg>
+<p class="note">Ultimi 30 giorni. Questi mercati scadono il 31 dicembre 2026: un valore basso dice "non entro quella data", non "mai".</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>I segnali, uno per uno</h2>
+<p class="lead">Che cosa si vede, che cosa frena e che cosa non ho potuto confermare.</p>
+<div class="sig" id="sig"></div>
+</div></section>
+
+<section class="band next"><div class="in">
+<h2>Che cosa cambierebbe il quadro</h2>
+<p class="lead">Se compare più di uno di questi segnali, confermato da fonti ufficiali o da più testate, la situazione è peggiorata.</p>
+<ol>
+<li><strong>Portaerei o navi da sbarco</strong>Un gruppo navale con migliaia di Marines vicino a Cuba. A gennaio, prima della cattura di Maduro, c'era una portaerei.</li>
+<li><strong>Cieli chiusi</strong>Un divieto di volo su Cuba o sullo stretto della Florida, non solo rotte deviate.</li>
+<li><strong>Ambasciata svuotata</strong>L'ordine al personale americano di lasciare L'Avana.</li>
+<li><strong>Annuncio della Casa Bianca</strong>Un ultimatum con una data, o una notifica formale al Congresso.</li>
+</ol>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Ultime notizie</h2>
+<p class="lead">Titoli presi in automatico da Google News, i più recenti prima. Nessuno li controlla: possono includere siti poco affidabili.</p>
+<div class="tabs"><button id="t-it" aria-pressed="true">In italiano</button><button id="t-en" aria-pressed="false">In inglese</button></div>
+<ul id="news"></ul>
+<p class="note" id="newsState" role="status"></p>
+</div></section>
+</main>
+
+<footer class="band foot" style="padding-top:0"><div class="in">
+<h2>Come leggere questa pagina</h2>
+<p>Non c'è un indice di rischio unico: sarebbe un numero inventato. I segnali militari sono ambigui, perché le stesse mosse servono a preparare un attacco, a fare pressione o ad addestrarsi.</p>
+<p>Non usarla per decisioni di sicurezza o di viaggio. Se devi partire o sei a Cuba, segui <a href="https://www.viaggiaresicuri.it">Viaggiare Sicuri</a> della Farnesina.</p>
+</div></footer>
+
+<script src="snapshot.js"></script>
+<script>{
+const $=i=>document.getElementById(i),SVG='http://www.w3.org/2000/svg';
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const s=(t,a,x)=>{const e=document.createElementNS(SVG,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+const ora=d=>new Date(d).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+
+// Data dell'ultima revisione a mano: aggiornala quando cambi testi e segnali.
+const REVIEWED=new Date(2026,11,26,16,0);
+const age=Math.floor((Date.now()-REVIEWED)/864e5);
+if(age>=2){$('old').hidden=false;$('old').textContent=`Attenzione: testi e segnali non vengono rivisti da ${age} giorni. Guarda i mercati e le notizie qui sotto.`}
+
+// Mappa: longitudine e latitudine approssimate, disegno schematico
+{const X=l=>(l+85.6)*62,Y=l=>(26.6-l)*64,P=a=>'M'+a.map(([x,y])=>X(x).toFixed(1)+' '+Y(y).toFixed(1)).join('L')+'Z',m=$('map');
+const cuba=[[-84.95,21.87],[-84.4,22.15],[-84.0,22.65],[-83.3,22.97],[-82.4,23.15],[-81.55,23.13],[-81.1,23.1],[-80.5,22.95],[-79.9,22.8],[-79.3,22.4],[-78.7,22.3],[-77.9,21.95],[-77.2,21.65],[-76.6,21.28],[-75.75,21.1],[-75.6,20.72],[-74.9,20.68],[-74.15,20.25],[-74.4,20.07],[-75.1,19.9],[-76.2,19.97],[-77.7,19.84],[-77.2,20.3],[-77.1,20.65],[-77.9,20.7],[-78.5,21.05],[-78.8,21.6],[-79.9,21.72],[-80.5,22.05],[-81.2,22.1],[-81.85,22.2],[-81.8,22.6],[-82.7,22.7],[-83.4,22.2],[-84.1,21.95],[-84.5,21.78]];
+const isla=[[-83.1,21.55],[-82.95,21.9],[-82.65,21.85],[-82.55,21.6],[-82.85,21.45]];
+const fl=[[-82.0,26.9],[-81.85,26.4],[-81.7,25.95],[-81.15,25.7],[-81.1,25.15],[-80.5,25.2],[-80.3,25.5],[-80.13,25.8],[-80.03,26.9]];
+for(const a of[cuba,isla,fl]){m.append(s('path',{d:P(a),fill:'#04323b',transform:'translate(5 7)'}),s('path',{d:P(a),fill:'#f3dfb4'}))}
+for(const[x,y]of[[-80.7,24.9],[-81.1,24.7],[-81.5,24.62],[-81.8,24.55]])m.append(s('circle',{cx:X(x),cy:Y(y),r:3,fill:'#f3dfb4'}));
+const pt=(x,y,t,dx,dy,a,c)=>{m.append(s('circle',{cx:X(x),cy:Y(y),r:c?8:5,fill:c||'#10262b',stroke:'#fff','stroke-width':2}));t.split('|').forEach((q,i)=>m.append(s('text',{x:X(x)+dx,y:Y(y)+dy+i*18,'text-anchor':a},q)))};
+pt(-80.2,25.77,'Miami',14,5,'start');pt(-82.38,23.12,"L'Avana",-6,-14,'end');
+pt(-76.6,21.5,'Nave USA vista|il 24 dicembre',0,-38,'middle','#ff5a68');
+pt(-75.12,19.93,'Guantánamo:|esercitazioni',-8,24,'end','#ff5a68');
+m.append(s('text',{x:X(-79.6),y:Y(24.1)},'Stretto della Florida'),s('text',{x:X(-79.7),y:Y(22.2)+3,class:'on','text-anchor':'middle',style:'fill:#10262b'},'Cuba'))}
+
+// Segnali
+const AJ=['Al Jazeera, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far'],CBS=['CBS News, 22 dicembre','https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/'],NBC=['NBC News, 24 dicembre','https://www.nbcnews.com/politics/donald-trump/trump-decide-military-action-cuba-weapons-rcna616313'],FAA=['Express Tribune','https://tribune.com.pk/story/2647493/citing-unspecified-special-operations-us-aviation-regulator-reroutes-south-florida-bound-flight-cuba'];
+const SIG=[['Fa salire la tensione','hot',[
+['Trump sta valutando un\'azione militare','Il 24 dicembre ha detto che lo si capirà nelle prossime settimane.',NBC],
+['Una nave americana davanti alla costa nord','La USS Hershel "Woody" Williams, ripresa dai passeggeri di una crociera il 24 dicembre. È una base navale mobile, non una portaerei.',AJ],
+['Centinaia di militari nell\'area','Esercitazioni vicino a Guantánamo con Marines e forze speciali, secondo fonti militari anonime.',CBS],
+['Trinidad e Tobago ritira i diplomatici','Ha lasciato L\'Avana e ridotto le relazioni il 24 dicembre.',AJ]]],
+['Frena o ridimensiona','',[
+['Nessuna decisione annunciata','Mike Waltz, prossimo portavoce della Casa Bianca, dice che la scelta spetta a Trump e non parla di azione imminente.',CBS],
+['Forze minori rispetto a gennaio','Lo schieramento è più piccolo di quello che precedette la cattura di Maduro in Venezuela.',CBS],
+['I contatti non sono interrotti','Trump dice che Rubio parla spesso con Cuba. Díaz-Canel si dice disposto al dialogo, ma minaccia una dura resistenza.',AJ],
+['Pressione internazionale','Cina, Russia, Messico e il segretario generale dell\'ONU hanno criticato le minacce o chiesto moderazione.',AJ]]],
+['Ambiguo o non confermato','',[
+['Voli per Miami deviati','La FAA ha imposto rotte obbligate fino alla sera del 26 dicembre per "operazioni speciali". L\'avviso non cita Cuba.',FAA],
+['Aerei cisterna verso la Florida','Lo sostengono account che seguono i voli. Nessuna conferma ufficiale trovata.',null],
+['Posizione delle portaerei','Non ho potuto leggere il bollettino navale del 21 dicembre: controllalo tu.',['USNI News, posizioni della flotta','https://news.usni.org/category/fleet-tracker']],
+['Il Congresso non ha posto limiti','Il 28 aprile il Senato ha bloccato, 51 a 47, una risoluzione per vietare l\'uso della forza senza autorizzazione.',['Antiwar.com, 28 aprile','https://news.antiwar.com/2026/04/28/senate-blocks-effort-to-prevent-trump-from-attacking-cuba/']]]]];
+$('sig').append(...SIG.map(([h,c,l])=>el('div',{className:c},el('h3',{textContent:h}),el('ul',{},...l.map(([a,b,f])=>el('li',{},el('strong',{textContent:a}),b+' ',f?el('a',{href:f[1],textContent:f[0]}):''))))));
+
+// Mercati
+const KIND=[['strike',/^US strike on Cuba/i,'Attacco aereo, missili o droni'],['invade',/invade Cuba/i,'Invasione di terra'],['clash',/Cuba military clash/i,'Scontro armato tra le due forze']];
+const parse=d=>{const out=[];for(const[k,re,t]of KIND){const c=(d.events||[]).flatMap(e=>(e.markets||[]).map(m=>({m,slug:e.slug}))).filter(({m})=>re.test(m.question||'')&&!m.closed&&Date.parse(m.endDate)>Date.now()).sort((a,b)=>Date.parse(a.m.endDate)-Date.parse(b.m.endDate));
+ if(c.length){const{m,slug}=c[0];try{const p=+JSON.parse(m.outcomePrices)[0];if(p>=0&&p<=1)out.push({k,t,p,end:m.endDate,day:m.oneDayPriceChange,slug,token:JSON.parse(m.clobTokenIds)[0]})}catch{}}}return out};
+let hist=SNAPSHOT.history,last=[];
+const pc=p=>p<.01?'<1%':p>.99?'>99%':Math.round(p*100)+'%';
+function odds(l){$('odds').replaceChildren(...l.map(o=>{const fine=new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'}),g=Math.round((o.day||0)*100);
+ const i=el('i');i.style.width=o.p*100+'%';
+ return el('div',{},el('h3',{textContent:o.t}),el('b',{textContent:pc(o.p)}),el('div',{className:'bar'},i),el('small',{},`Entro il ${fine}. ${g?`${g>0?'+':'−'}${Math.abs(g)} punti in 24 ore.`:'Stabile nelle ultime 24 ore.'} `,el('a',{href:'https://polymarket.com/event/'+encodeURIComponent(o.slug),textContent:'Regole del mercato'})))}))}
+function draw(){const v=$('chart'),w=v.clientWidth,h=270,L=40,R=52,T=14,B=28;v.replaceChildren();v.setAttribute('viewBox',`0 0 ${w} ${h}`);
+ const S=[['strike','var(--red)'],['invade','var(--blue)']].map(([k,c])=>[hist[k]||[],c]).filter(q=>q[0].length>1);if(!S.length)return;
+ const all=S.flatMap(q=>q[0]),a=Math.min(...all.map(q=>q[0])),b=Math.max(...all.map(q=>q[0])),st=Math.max(...all.map(q=>q[1]))>.5?.25:.1,top=Math.max(st,Math.ceil(Math.max(...all.map(q=>q[1]))/st)*st);
+ const x=t=>L+(t-a)/(b-a)*(w-L-R),y=p=>h-B-p/top*(h-T-B);
+ for(let p=0;p<=top+.001;p+=st)v.append(s('line',{x1:L,x2:w-R,y1:y(p),y2:y(p),stroke:'var(--line)'}),s('text',{x:L-8,y:y(p)+4,'text-anchor':'end'},Math.round(p*100)+'%'));
+ const n=w<520?2:4;for(let i=0;i<=n;i++){const t=a+(b-a)*i/n;v.append(s('text',{x:x(t),y:h-6,'text-anchor':i==0?'start':i==n?'end':'middle'},new Date(t*1000).toLocaleDateString('it-IT',{day:'numeric',month:'short'})))}
+ let prev=null;for(const[d,c]of S){const e=d[d.length-1];let ty=y(e[1])+5;if(prev!=null&&Math.abs(ty-prev)<16)ty=prev+(ty>=prev?16:-16);prev=ty;
+  v.append(s('path',{d:'M'+d.map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round'}),s('text',{x:w-R+8,y:ty,style:`fill:${c};font-weight:700;font-size:15px`},pc(e[1])))}}
+async function history(l){for(const o of l.filter(o=>o.k!='clash'))try{const d=await get(`https://data-api.polymarket.com/v2/prices-history?token_id=${o.token}&interval=1m&bucket_seconds=10800&limit=1000`);const q=d.data.map(q=>[+q.timestamp,+q.price]).filter(q=>q.every(isFinite));if(q.length>1)hist={...hist,[o.k]:q}}catch{}draw()}
+async function markets(h){try{const l=parse(await get('https://gamma-api.polymarket.com/public-search?q=cuba&limit_per_type=30&events_status=active'));
+  if(l.length){last=l;odds(l);$('state').textContent=`Prezzi dal vivo, aggiornati alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}.`;if(h)history(l)}
+  else{odds([]);$('state').textContent='Nessun mercato aperto su un attacco o un\'invasione: quelli precedenti sono scaduti.'}}
+ catch{if(last.length)$('state').textContent='Connessione a Polymarket persa: i prezzi mostrati sono gli ultimi ricevuti.';else{odds(SNAPSHOT.markets);$('state').textContent=`Polymarket non risponde (in alcune reti è bloccato). Questi prezzi sono del ${ora(SNAPSHOT.at)}.`}}}
+draw();markets(true);
+setInterval(()=>document.hidden||markets(),6e4);setInterval(()=>document.hidden||history(last),9e5);
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+
+// Notizie: news-it.json e news-en.json vengono da Google News (server.py in locale, GitHub Actions online)
+let lang='it',mem={};
+const show=(c,msg)=>{$('news').replaceChildren(...(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t}),el('small',{textContent:`${n.d}, ${ora(n.s)}`}))));$('newsState').textContent=msg};
+async function news(k){lang=k;for(const j of['it','en'])$('t-'+j).setAttribute('aria-pressed',j==k);
+ show(mem[k],'Cerco le ultime notizie…');
+ try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/3e5)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.`:'Nessun titolo negli ultimi tre giorni.')}
+ catch{if(lang==k)show(mem[k],mem[k]?`Connessione persa: titoli del ${ora(mem[k].at)}.`:'Le notizie non sono disponibili in questo momento. Riprova tra qualche minuto.')}}
+$('t-it').onclick=()=>news('it');$('t-en').onclick=()=>news('en');news('it');
+setInterval(()=>document.hidden||news(lang),9e5);
+}</script></body></html>
