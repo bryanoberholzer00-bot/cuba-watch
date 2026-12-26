@@ -1,10 +1,13 @@
 """Serve il sito e i titoli di Google News (che il browser non può leggere da solo). Uso: python server.py
 Oppure: python server.py --build CARTELLA [URL del sito pubblicato]  prepara i file per l'hosting"""
 import json, shutil, sys, time, threading, urllib.parse, urllib.request, webbrowser
+import urllib.error
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import controlli
 
 PORT = 8711
 FEEDS = {"it": ("cuba (invasione OR militare OR \"stati uniti\") when:3d", "hl=it&gl=IT&ceid=IT:it"),
@@ -35,16 +38,23 @@ def news(lang):
                 raise
         return cache[lang]
 
+def signals():
+    with lock:
+        old = cache.get("signals")
+        if not old or time.time() - old[0] > 600:
+            old = cache["signals"] = (time.time(), controlli.collect(old and old[1]))
+        return old[1]
+
 class H(SimpleHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         lang = {f"/news-{k}.json": k for k in FEEDS}.get(u.path)
-        if not lang:
+        if not lang and u.path != "/signals.json":
             return super().do_GET()
         try:
-            code, body = 200, news(lang)
+            code, body = 200, news(lang) if lang else signals()
         except Exception:
-            code, body = 502, {"error": "Google News non risponde"}
+            code, body = 502, {"error": "fonte non disponibile"}
         b = json.dumps(body).encode()
         self.send_response(code)
         self.send_header("Content-Type", "application/json")
@@ -57,6 +67,18 @@ def build(out, live=None):
     out.mkdir(parents=True, exist_ok=True)
     for f in ("index.html", "snapshot.js"):
         shutil.copy(here / f, out / f)
+    prev = None
+    if live:
+        try:
+            with urllib.request.urlopen(f"{live}/signals.json?t={int(time.time())}", timeout=12) as r:
+                prev = json.load(r)
+        except urllib.error.HTTPError as e:
+            # 404 = prima pubblicazione. Con altri errori si ferma: il sito resta com'è e lo storico non si perde
+            if e.code != 404:
+                raise
+    s = controlli.collect(prev)
+    (out / "signals.json").write_text(json.dumps(s), encoding="utf-8")
+    print("controlli:", {k: v and v["at"] for k, v in s.items()})
     for k in FEEDS:
         try:
             body = news(k)
