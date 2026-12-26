@@ -211,7 +211,7 @@ function alarm(){const r=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda 
  const on=r.length>0,key=r.join();$('top').hidden=on;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;
  $('alarm').replaceChildren(...on?[el('strong',{textContent:'La situazione sta cambiando: guarda le notizie'}),el('ul',{},...r.map(t=>el('li',{textContent:t}))),'Il 26 dicembre non risultava alcuna invasione né un attacco, ma quel testo può essere superato. ',el('a',{href:'#notizie',textContent:'Vai alle ultime notizie'})]:[])}
 const TYPE={VIP:'visita di autorità',SECURITY:'sicurezza',HAZARDS:'pericolo',SPECIAL:'speciale','UAS PUBLIC GATHERING':'droni, evento pubblico'};
-async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/3e5));cur.level=sg.advisory?.level??null;if(sg.flights)cur.tfr=sg.flights.list.map(x=>x.id);visit();const{advisory:a,flights:f,aircraft:c}=sg,box=(h,b,hot,...k)=>el('div',{className:hot?'hot':''},el('h3',{textContent:h}),el('b',{textContent:b}),...k),when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n})),miss=h=>box(h,'Non disponibile',false,'La fonte non ha ancora risposto.');
+async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/6e4));cur.level=sg.advisory?.level??null;if(sg.flights)cur.tfr=sg.flights.list.map(x=>x.id);visit();const{advisory:a,flights:f,aircraft:c}=sg,box=(h,b,hot,...k)=>el('div',{className:hot?'hot':''},el('h3',{textContent:h}),el('b',{textContent:b}),...k),when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n})),miss=h=>box(h,'Non disponibile',false,'La fonte non ha ancora risposto.');
  $('auto').replaceChildren(
  a?box('Avviso di viaggio americano',`Livello ${a.level} su 4`,a.level>2||a.departure,a.departure?'L\'avviso parla di partenza del personale: leggilo subito.':`Nessun ordine di partenza al personale. Avviso datato ${new Date(a.updated).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'})}.`,when(a,'Dipartimento di Stato','https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/cuba-travel-advisory.html')):miss('Avviso di viaggio americano'),
  f?box('Divieti di volo in Florida e Porto Rico',f.list.some(x=>x.cuba)?'Uno nomina Cuba':f.list.some(x=>x.new)?`${f.list.filter(x=>x.new).length} negli ultimi 7 giorni`:'Nessuno insolito',f.list.some(x=>x.cuba||x.new),`${f.list.length} attivi in tutto. La lista della FAA può essere incompleta.`,el('ul',{},...f.list.slice(0,6).map(x=>el('li',{textContent:`${x.place.replace(/,\s*(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,.*/i,'')} (${TYPE[x.type]||x.type.toLowerCase()}, dal ${new Date(x.made).toLocaleDateString('it-IT',{day:'numeric',month:'short'})})`}))),when(f,'FAA','https://tfr.faa.gov/')):miss('Divieti di volo in Florida e Porto Rico'),
@@ -241,13 +241,15 @@ setInterval(()=>document.hidden||markets(),6e4);setInterval(()=>document.hidden|
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
 // Notizie: news-it.json e news-en.json vengono da Google News (server.py in locale, GitHub Actions online)
-let lang='it',mem={};
-const show=(c,msg)=>{$('news').replaceChildren(...(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)&&(n.m||!$('main').checked)).slice(0,14).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t}),el('small',{},base&&n.s>base.seen?el('span',{className:'new',textContent:'Nuovo. '}):'',`${n.d}, ${ora(n.s)}`))));if(c&&!$('news').children.length)$('news').append(el('li',{textContent:'Nessun titolo delle testate principali: togli il filtro per vederli tutti.'}));$('newsState').textContent=msg};
+let lang='it',mem={},stato='';
+// Se il filtro non lascia nulla (o l'elenco in cache è vecchio e non segna le testate) mostra tutti i titoli
+const show=(c,msg)=>{const all=(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)),top=all.filter(n=>n.m),only=$('main').checked&&top.length>0;
+ $('news').replaceChildren(...(only?top:all).slice(0,14).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t}),el('small',{},base&&n.s>base.seen?el('span',{className:'new',textContent:'Nuovo. '}):'',`${n.d}, ${ora(n.s)}`))));$('newsState').textContent=($('main').checked&&all.length&&!only?'Nessuna testata principale in questo elenco: li mostro tutti. ':'')+msg;stato=msg};
 async function news(k){lang=k;for(const j of['it','en'])$('t-'+j).setAttribute('aria-pressed',j==k);
  show(mem[k],'Cerco le ultime notizie…');
- try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/3e5)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.`:'Nessun titolo negli ultimi tre giorni.')}
+ try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/6e4)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.`:'Nessun titolo negli ultimi tre giorni.')}
  catch{if(lang==k)show(mem[k],mem[k]?`Connessione persa: titoli del ${ora(mem[k].at)}.`:'Le notizie non sono disponibili in questo momento. Riprova tra qualche minuto.')}}
-$('main').onchange=()=>show(mem[lang],$('newsState').textContent);
+$('main').onchange=()=>show(mem[lang],stato);
 $('t-it').onclick=()=>news('it');$('t-en').onclick=()=>news('en');news('it');
 setInterval(()=>document.hidden||news(lang),9e5);
 }</script></body></html>
