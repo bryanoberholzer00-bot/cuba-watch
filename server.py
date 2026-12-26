@@ -104,7 +104,7 @@ class H(SimpleHTTPRequestHandler):
 def build(out, live=None):
     here, out = Path(__file__).parent, Path(out)
     out.mkdir(parents=True, exist_ok=True)
-    for f in ("index.html", "snapshot.js"):
+    for f in ("index.html", "snapshot.js", "app.webmanifest", "anteprima.png", "icona-180.png", "icona-192.png", "icona-512.png"):
         shutil.copy(here / f, out / f)
     prev = None
     if live:
