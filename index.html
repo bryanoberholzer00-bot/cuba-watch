@@ -80,11 +80,11 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 
 <header class="band hero" id="inizio"><div class="in"><h1>Gli Stati Uniti stanno per invadere Cuba?</h1><div>
 <p id="answer">Finora no, ma il rischio è reale.</p>
-<p id="top">Al 26 dicembre non risulta nessun attacco. Trump dice che deciderà nelle prossime settimane e ha forze vicino all'isola, ma mancano i grandi preparativi che servono per un'invasione.</p>
+<p id="top">Al <span class="rd">27 dicembre</span> non risulta nessun attacco. Trump dice che deciderà nelle prossime settimane e ha forze vicino all'isola, ma mancano i grandi preparativi che servono per un'invasione.</p>
 <p id="brief" hidden></p>
 <div id="alarm" role="alert" hidden style="margin-top:18px"></div>
 <div id="since" hidden></div>
-<p class="when">Testi scritti la sera del 26 dicembre 2026, da articoli del 22-26 dicembre. Il resto si aggiorna da solo.<span id="fresh"></span></p>
+<p class="when">Testi rivisti il <span class="rd">27 dicembre</span> alle <span id="rh">00:45</span>, da articoli del 22-26 dicembre. Il resto si aggiorna da solo.<span id="fresh"></span></p>
 <button id="now">Aggiorna ora</button> <button id="bell" aria-pressed="false" hidden>Avvisami</button> <button id="share">Condividi la pagina</button> <p id="shared" role="status" class="when" style="margin-top:10px"></p>
 <p id="old" hidden></p>
 </div>
@@ -142,7 +142,7 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <div><dt>A gennaio, per la cattura di Maduro in Venezuela</dt><dd><i style="--v:.15"></i><b>Circa 15.000</b></dd></div>
 <div><dt>Per invadere Cuba, secondo il centro studi CSIS</dt><dd><i style="--v:1"></i><b>Almeno 100.000</b></dd></div>
 </dl>
-<p class="note" style="max-width:75ch;margin-top:14px">Un attacco aereo o un blitz richiedono molto meno di un'invasione: poche truppe non vuol dire nessun rischio. Il numero di oggi non è ufficiale, viene da fonti militari: la barra ne mostra 800 come esempio. I 15.000 di gennaio sono la stima di un analista. Situazione al 26 dicembre. <span id="foSrc"></span></p>
+<p class="note" style="max-width:75ch;margin-top:14px">Un attacco aereo o un blitz richiedono molto meno di un'invasione: poche truppe non vuol dire nessun rischio. Il numero di oggi non è ufficiale, viene da fonti militari: la barra ne mostra 800 come esempio. I 15.000 di gennaio sono la stima di un analista. Situazione al <span class="rd">27 dicembre</span>. <span id="foSrc"></span></p>
 </div></section>
 
 <section class="band" id="scenari" style="padding-top:0"><div class="in">
@@ -153,7 +153,7 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 
 <section class="band" id="segnali" style="padding-top:0"><div class="in">
 <h2>I segnali, uno per uno</h2>
-<p class="lead">Situazione al 26 dicembre. Tocca una voce per leggere i dettagli e la fonte.</p>
+<p class="lead">Situazione al <span class="rd">27 dicembre</span>. Tocca una voce per leggere i dettagli e la fonte.</p>
 <div class="sig" id="sig"></div>
 </div></section>
 
@@ -200,9 +200,12 @@ const su=p=>p<.01?'meno di 1 su 100':p<.4?`circa 1 su ${Math.round(1/p)}`:p>.95?
 const ora=d=>new Date(d).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 
 // Data dell'ultima revisione a mano: aggiornala quando cambi testi e segnali.
-const REVIEWED=new Date(2026,11,26,23,10);
+const REVIEWED=new Date('2026-12-27T00:45+01:00'),RD=REVIEWED.toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'Europe/Rome'});
+for(const e of document.querySelectorAll('.rd'))e.textContent=RD;$('rh').textContent=REVIEWED.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'});
+// Frasi che cambiano da sole alla scadenza dell'avviso FAA 019
+const FAA_END=Date.parse('2026-12-27T02:00Z'),faaOver=Date.now()>FAA_END;
 const age=Math.floor((Date.now()-REVIEWED)/864e5);
-if(age>=2){$('answer').textContent='Al 26 dicembre no. Da allora questa risposta non è stata rivista.';$('old').hidden=false;$('old').textContent=`I testi scritti a mano sono fermi a ${age} giorni fa. Notizie, previsioni e controlli automatici continuano ad aggiornarsi da soli.`;$('answer').after($('old'))}
+if(age>=2){$('answer').textContent=`Al ${RD} no. Da allora questa risposta non è stata rivista.`;$('old').hidden=false;$('old').textContent=`I testi scritti a mano sono fermi a ${age} giorni fa. Notizie, previsioni e controlli automatici continuano ad aggiornarsi da soli.`;$('answer').after($('old'))}
 
 // Aerei militari dell'ultima lettura: triangoli gialli orientati secondo la rotta
 function planes(c){const l=c?.pos,ok=l&&Date.now()-c.at<108e5;$('planes').replaceChildren(...ok?l.map(([a,b,d,n])=>{const g=s('path',{d:'M0-13L9 10L0 5L-9 10Z',fill:'#ffd23f',stroke:'#10262b','stroke-width':1.5,transform:`translate(${X(b)} ${Y(a)}) rotate(${d||0})`});g.append(s('title',{},n));return g}):[]);
@@ -210,11 +213,12 @@ function planes(c){const l=c?.pos,ok=l&&Date.now()-c.at<108e5;$('planes').replac
 
 // Segnali
 const AJ=['Al Jazeera, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far'],CBS=['CBS News, 22 dicembre','https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/'],NBC=['NBC News, 24 dicembre','https://www.nbcnews.com/politics/donald-trump/trump-decide-military-action-cuba-weapons-rcna616313'],NBC2=['NBC News, 26 dicembre','https://nbcnews.com/world/cuba/us-warship-spotted-cuba-trump-weighs-military-action-rcna616469'],ABC=['ABC News, 18 dicembre','https://abcnews.com/International/pentagon-ramps-military-planning-potential-operation-targeting-cuba/story?id=139050930'],
+AJL=['Al Jazeera, il Congresso, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/us-lawmakers-increasingly-warn-trump-against-taking-military-action-in-cuba'],VOA=['VOA, che cita il Pentagono','https://www.voanews.com/a/pentagon-official-to-voa-military-movements-near-cuba-routine/8240355.html'],
 AJS=['Al Jazeera, gli scenari, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios'],PBS=['PBS e PolitiFact, 18 dicembre','https://www.pbs.org/newshour/politics/as-trump-administration-rhetoric-against-cuba-rises-how-likely-is-the-u-s-to-invade'],USNI=['USNI News, 21 dicembre','https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026'],YAH=['International Business Times, 26 dicembre','https://www.yahoo.com/news/politics/articles/u-military-buildup-near-cuba-133842037.html'],FAA=['FAA, avviso 019','https://www.fly.faa.gov/adv/adv_otherdis?adv_date=12262026&advn=19'],MSN=['MS NOW, 26 dicembre','https://www.ms.now/news/mike-waltz-trump-cuba-us-military-action'],HILL=['The Hill, 26 dicembre','https://thehill.com/media/6302774-bannon-warns-trump-cuba-action/'],CIB=['CiberCuba, che cita il Washington Post, 26 dicembre','https://en.cibercuba.com/noticias/2026-12-26-u1-e207888-s27061-nid349206-eeuu-dejo-negociar-cangrejo-escaso-poder-dentro'],AFP=['AFP, 26 dicembre','https://www.yahoo.com/news/us/articles/us-military-repositions-key-aircraft-190655526.html'],USAT=['USA Today, 26 dicembre','https://www.yahoo.com/news/politics/articles/military-tankers-warship-stoke-fears-192918759.html'],SEN=['Antiwar.com, 28 aprile','https://news.antiwar.com/2026/04/28/senate-blocks-effort-to-prevent-trump-from-attacking-cuba/'],WIKI=['Wikipedia, 2026 in Cuba','https://en.wikipedia.org/wiki/2026_in_Cuba'],COL=['Ministero degli Esteri colombiano','https://cancilleria.gov.co/sala-de-prensa/noticias/colombia-anuncia-la-ruptura-de-relaciones-diplomaticas-con-cuba'],AJC=['Al Jazeera, 22 dicembre','https://www.aljazeera.com/news/2026/12/22/china-warns-the-us-over-threats-to-cuba-what-can-it-do'];
 const link=f=>f?el('a',{href:f[1],textContent:f[0]}):'';
 // Spiegazioni dei punti sulla mappa, scritte a mano
 const PIN={'Tampa':['Tampa','Qui e a Jacksonville sono arrivati in un giorno circa 20 aerei cisterna, che riforniscono altri aerei in volo. Il comando militare non dice il motivo.',AFP],
-'Miami':['Miami','I voli internazionali in arrivo seguono rotte obbligate sul mare per "operazioni speciali", fino alle 3 di notte del 27 dicembre, ora italiana. L\'avviso non cita Cuba.',FAA],
+'Miami':['Miami',`I voli internazionali in arrivo ${faaOver?'hanno seguito':'seguono'} rotte obbligate sul mare per "operazioni speciali". L'avviso ${faaOver?'è scaduto':'scade'} alle 3 di notte del 27 dicembre, ora italiana, e non cita Cuba. ${faaOver?'Se le rotte sono ancora in programma, lo dice la voce "Divieti di volo e rotte" del quadro.':''}`,FAA],
 "L'Avana":["L'Avana",'La capitale. Trinidad e Tobago ha ritirato i suoi diplomatici il 24 dicembre; la Colombia aveva rotto le relazioni il 15.',AJ],
 'Nave USA vista':['La nave americana','La USS Hershel "Woody" Williams, una base navale mobile con elicotteri, è stata filmata il 24 dicembre a circa 12 km dalla costa. Il 25 era già altrove, tra Cuba e Haiti; il 26 non era più rintracciabile.',NBC2],
 'Guantánamo':['Guantánamo','È la base americana sull\'isola. Il comando militare conferma esercitazioni marittime e anfibie anche qui vicino.',CBS]};
@@ -236,7 +240,7 @@ m.append(s('text',{x:X(-79.6),y:Y(24.1)},'Stretto della Florida'),s('text',{x:X(
 $('foSrc').append('Fonti: ',link(CBS),', ',link(AJS),'.');
 const SIG=[['Fa salire la tensione','hot',[
 ['Trump sta valutando un\'azione militare','Il 24 dicembre ha detto che lo si capirà nelle prossime settimane.',NBC],
-['Waltz: «Il regime è traballante»','Lo dice il 26 dicembre, in un video sui social, Mike Waltz, ambasciatore all\'ONU e dal primo gennaio portavoce della Casa Bianca. Sostiene che il governo cubano stia perdendo terreno.',MSN],
+['Waltz: «Il regime è traballante»','Lo dice il 26 dicembre, in un video sui social, Mike Waltz, ambasciatore all\'ONU e dal primo gennaio portavoce della Casa Bianca. Sostiene che il governo cubano stia perdendo terreno. Per Al Jazeera ha anche lasciato intendere che l\'incriminazione di Raúl Castro possa servire a giustificare un\'azione.',AJL],
 ['Piani militari aggiornati','I vertici del Pentagono si sono riuniti per rivedere le opzioni su Cuba. Un funzionario precisa che non è il segno di un\'azione imminente.',ABC],
 ['Una nave americana davanti alla costa nord','La USS Hershel "Woody" Williams, il 24 dicembre a circa 12 km da Playa Covarrubias, nell\'est dell\'isola. Il 25 era a sud-est, tra Cuba e Haiti; il 26 non era più rintracciabile. È una base navale mobile, con elicotteri a bordo.',NBC2],
 ['Circa 20 aerei cisterna verso la Florida','Arrivati in 24 ore a Tampa e Jacksonville, anche dallo Stato di Washington, secondo i dati di volo. Servono a rifornire altri aerei in volo. Il comando militare non dice il motivo.',AFP],
@@ -245,12 +249,12 @@ const SIG=[['Fa salire la tensione','hot',[
 ['Frena o ridimensiona','',[
 ['Nessuna portaerei vicino a Cuba','Al 21 dicembre le due portaerei in missione erano nel Mar Arabico e una terza era in porto in Giappone. Nessuna grande nave da sbarco risultava nei Caraibi. Prima dell\'attacco in Venezuela, invece, la portaerei Gerald R. Ford era nei Caraibi da quasi sette settimane.',USNI],
 ['Forze molto inferiori a gennaio','Per catturare Maduro c\'erano circa 15.000 militari in zona, che oggi non ci sono, dice l\'analista Rodrigo Acuna.',AJS],
-['Per il Pentagono è routine','Un funzionario descrive i movimenti come normale addestramento, ma non dice se siano legati a un\'operazione futura.',NBC2],
-['Dubbi anche tra i repubblicani','I senatori Cassidy e Moran chiedono una minaccia imminente o il voto del Congresso prima di un attacco.',MSN],
+['Per il Pentagono è routine','Un funzionario dice a VOA che i movimenti sono normale addestramento. Aggiunge però che le forze sono pronte a eseguire qualsiasi missione ordinata da Trump.',VOA],
+['Critiche dai due partiti al Congresso','Il senatore repubblicano Cassidy dice che nessuno ha provato a dimostrare che Cuba sia un pericolo. Per il deputato democratico Himes, che ha accesso a informazioni riservate, un attacco oggi sarebbe illegale e Cuba non è una minaccia per la sicurezza.',AJL],
 ['Bannon contro un nuovo conflitto','L\'ex consigliere di Trump scrive il 26 dicembre che i sostenitori del presidente hanno già visto abbastanza guerre.',HILL],
 ['Pressione internazionale','Cina, Russia, Messico e il segretario generale dell\'ONU hanno criticato le minacce o chiesto moderazione.',AJ]]],
 ['Ambiguo o non confermato','',[
-['Voli per Miami deviati','La FAA ha imposto rotte obbligate per "operazioni speciali" fino alle 3 di notte del 27 dicembre, ora italiana. L\'avviso non cita Cuba.',FAA],
+['Voli per Miami deviati',`La FAA ha imposto rotte obbligate per "operazioni speciali". L'avviso ${faaOver?'è scaduto':'scade'} alle 3 di notte del 27 dicembre, ora italiana, e non cita Cuba. La FAA stessa giudicava moderata la probabilità di un prolungamento.`,FAA],
 ['A che punto sono i contatti','Trump dice che Rubio parla spesso con Cuba, mentre per ABC il dialogo si è ridotto negli ultimi mesi.',AJ],
 ['Un canale riservato forse interrotto','Gli Stati Uniti avrebbero smesso di trattare con Raúl Guillermo Rodríguez Castro, nipote di Raúl Castro, perché conta poco nel governo. Lo riporta il Washington Post da una fonte anonima; non è chiaro quando sia successo.',CIB],
 ['Il Congresso non ha posto limiti','Il 28 aprile il Senato ha bloccato, 51 a 47, una risoluzione per vietare l\'uso della forza senza autorizzazione.',SEN]]]];
@@ -262,7 +266,8 @@ const SC=[['Pressione senza attacco','Navi, esercitazioni, blocco del petrolio e
 $('sc').append(...SC.map(([h,d,a,b,f])=>el('details',{className:'q s'},el('summary',{},el('h3',{textContent:h}),el('p',{textContent:d})),el('div',{className:'x'},el('dl',{},el('dt',{textContent:'A favore'}),el('dd',{textContent:a}),el('dt',{textContent:'Contro'}),el('dd',{textContent:b})),el('small',{},...f.flatMap((x,i)=>i?[', ',link(x)]:[link(x)]))))));
 // Cronologia
 const row=([d,t,f])=>el('li',{},el('b',{textContent:d}),el('span',{},t+' ',link(f)));
-$('time').append(...[['26 dicembre','Mike Waltz, prossimo portavoce della Casa Bianca, definisce traballante il governo cubano.',MSN],
+$('time').append(...[['26 dicembre','Parlamentari dei due partiti avvertono Trump: per loro Cuba non è una minaccia imminente e senza il Congresso un attacco sarebbe illegale.',AJL],
+['26 dicembre','Mike Waltz, prossimo portavoce della Casa Bianca, definisce traballante il governo cubano.',MSN],
 ['26 dicembre','Circa 20 aerei cisterna americani risultano spostati in Florida. I voli internazionali per Miami seguono rotte obbligate. Il Pentagono parla di routine.',AFP],
 ['24 dicembre','Trump dice che deciderà nelle prossime settimane. Una nave militare americana è filmata davanti alla costa nord. Trinidad e Tobago ritira i diplomatici.',NBC2],
 ['22 dicembre','CBS rivela esercitazioni americane vicino a Guantánamo, con Marines e forze speciali.',CBS],
@@ -349,9 +354,9 @@ function alarm(){const G=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda 
  if(sg?.notices?.cuba)r.push('La FAA ha pubblicato un avviso di sicurezza per i voli su Cuba.');
  for(const[k,n]of[['uk','Londra'],['canada','Ottawa']])if(sg?.[k]?.level>2)r.push(`${n} sconsiglia ormai qualsiasi viaggio a Cuba.`);if(sg?.fleet?.near.length)r.push('Una portaerei o una grande nave da sbarco americana è segnalata vicino a Cuba.');
  board();ring(G);if(age>=2&&A)$('answer').textContent=A.l.length?'Alcune notizie parlano di un attacco: controlla i titoli.':'Oggi nessuna testata principale dà un attacco per avvenuto.';const big=G.length>0,all=[...G,...r],on=all.length>0,key=all.join();$('top').hidden=$('answer').hidden=big;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;$('alarm').className=big?'big':'';
- $('alarm').replaceChildren(...on?[el('strong',{textContent:big?'La situazione sta cambiando: guarda le notizie':'Novità da seguire'}),el('ul',{},...all.map(t=>el('li',{textContent:t}))),big?'Il 26 dicembre non risultava alcuna invasione né un attacco, ma quel testo può essere superato. ':'',el('a',{href:'#notizie',textContent:'Vai alle ultime notizie'})]:[])}
+ $('alarm').replaceChildren(...on?[el('strong',{textContent:big?'La situazione sta cambiando: guarda le notizie':'Novità da seguire'}),el('ul',{},...all.map(t=>el('li',{textContent:t}))),big?`Il ${RD} non risultava alcuna invasione né un attacco, ma quel testo può essere superato. `:'',el('a',{href:'#notizie',textContent:'Vai alle ultime notizie'})]:[])}
 // Il quadro: 0 nessun segnale, 1 da seguire, 2 allarme, null dato mancante. Le righe con H sono scritte a mano.
-const H=' (al 26 dicembre)',PL={'In Japan':'in Giappone','In the Arabian Sea':'nel Mar Arabico','In the Mediterranean Sea':'nel Mediterraneo','In the Red Sea':'nel Mar Rosso','In the Caribbean Sea':'nei Caraibi','In the Western Atlantic':'nell\'Atlantico occidentale','In the Atlantic Ocean':'nell\'Atlantico','In the Eastern Pacific':'nel Pacifico orientale','In the South China Sea':'nel Mar Cinese Meridionale','In the Philippine Sea':'nel Mare delle Filippine','In the Indian Ocean':'nell\'Oceano Indiano','In the North Sea':'nel Mare del Nord'},where=p=>PL[p]||(/Thailand/.test(p)?'in Thailandia':'')||p.replace(/^In (the )?/,'');
+const H=` (al ${RD})`,PL={'In Japan':'in Giappone','In the Arabian Sea':'nel Mar Arabico','In the Mediterranean Sea':'nel Mediterraneo','In the Red Sea':'nel Mar Rosso','In the Caribbean Sea':'nei Caraibi','In the Western Atlantic':'nell\'Atlantico occidentale','In the Atlantic Ocean':'nell\'Atlantico','In the Eastern Pacific':'nel Pacifico orientale','In the South China Sea':'nel Mar Cinese Meridionale','In the Philippine Sea':'nel Mare delle Filippine','In the Indian Ocean':'nell\'Oceano Indiano','In the North Sea':'nel Mare del Nord'},where=p=>PL[p]||(/Thailand/.test(p)?'in Thailandia':'')||p.replace(/^In (the )?/,'');
 const giorno=(d,y)=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'long',...y&&{year:'numeric'},timeZone:'America/New_York'});
 let glanceK='';
 function board(){const{fleet:n,flights:f,route:o,notices:av,advisory:a,uk,canada:c}=sg||{},no='Dato non disponibile in questo momento.',big=last.filter(x=>x.k!='clash'),top=Math.max(...big.map(x=>x.p));
@@ -361,7 +366,7 @@ function board(){const{fleet:n,flights:f,route:o,notices:av,advisory:a,uk,canada
  const R=[['Notizie di un attacco',A?A.l.length>2?2:A.l.length?1:0:null,A?A.l.length?`${A.l.length==1?'Una testata principale lo dà':A.l.length+' testate principali lo danno'} per avvenuto.`:'Nessuna testata principale dà un attacco per avvenuto.':no,'Tre testate principali che lo danno per avvenuto.'],
  ['Casa Bianca',1,'Trump dice che deciderà nelle prossime settimane'+H+'.','Un ultimatum con una data, o una notifica formale al Congresso.'],
  ['Truppe in zona',1,'Centinaia di militari ed esercitazioni vicino a Guantánamo, senza numeri ufficiali'+H+'.','L\'arrivo di migliaia di soldati. Per un\'invasione ne servirebbero almeno 100.000.'],
- ['Portaerei e navi da sbarco',n?near.length?2:old?null:0:null,n?(near.length?`Vicino a Cuba: ${near.map(x=>'USS '+x.name).join(', ')}.`:`Nessuna segnalata nei Caraibi. Portaerei: ${Object.entries(by).map(([k,v])=>`${v.length} ${k}`).join(', ')||'nessuna in elenco'}.`)+` Bollettino del ${giorno(n.issued)}${old?', ormai vecchio':''}.`:no,'Un gruppo navale con migliaia di Marines che entra nei Caraibi.'],
+ ['Portaerei e navi da sbarco',n?near.length?2:old?null:1:null,n?(near.length?`Vicino a Cuba: ${near.map(x=>'USS '+x.name).join(', ')}.`:`Nessuna portaerei o grande nave da sbarco segnalata nei Caraibi. La nave vista il 24 dicembre vicino a Cuba, la Woody Williams, è una base per elicotteri e non rientra in questo elenco. Portaerei: ${Object.entries(by).map(([k,v])=>`${v.length} ${k}`).join(', ')||'nessuna in elenco'}.`)+` Bollettino del ${giorno(n.issued)}${old?', ormai vecchio':''}.`:no,'Un gruppo navale con migliaia di Marines che entra nei Caraibi.'],
  ['Aerei militari',1,'Circa 20 aerei cisterna spostati in Florida'+H+'.'+(mil?` All'ultima lettura, visibili tra Cuba e la Florida: ${mil.n}${many?', più del solito':''}.`:''),'Caccia e bombardieri spostati verso la Florida o Porto Rico.'],
  ['Divieti di volo e rotte',f?f.list.some(x=>x.cuba)?2:av?.cuba||o?.list.length||f.list.some(x=>x.new)?1:0:null,f?(f.list.some(x=>x.cuba)?'Un divieto di volo nomina Cuba.':'Nessun divieto di volo che nomini Cuba.')+(av?.cuba?' C\'è però un avviso di sicurezza della FAA per i voli su Cuba.':'')+(o?.list.length?' La FAA ha in programma rotte obbligate per Miami.':''):no,'Spazio aereo chiuso su Cuba o sullo stretto della Florida.'],
  ['Personale americano a Cuba',a?a.departure||a.level>2?2:0:null,a?(a.departure?'L\'avviso parla di partenza del personale.':`Nessun ordine di partenza. Avviso di viaggio al livello ${a.level} su 4.`):no,'L\'ordine di lasciare L\'Avana.'],
