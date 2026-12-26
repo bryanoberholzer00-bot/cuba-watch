@@ -147,6 +147,51 @@ def official(prev, now):
 
 SOURCES = dict(advisory=advisory, flights=flights, aircraft=aircraft, uk=uk, canada=canada, fleet=fleet, route=route, official=official)
 
+LEVELS = ["nessun avviso particolare", "attenzione o alcune zone sconsigliate", "solo viaggi essenziali", "nessun viaggio"]
+
+def changes(prev, new, now):
+    """Registro dei cambiamenti: confronta le ultime due letture di ogni fonte"""
+    log = list((prev.get("log") or {}).get("list", []))
+    def add(text, url=""):
+        # lo stesso fatto non si ripete entro 24 ore (alcune fonti vanno e vengono)
+        if not any(x["t"] == text and now - x["s"] < DAY for x in log):
+            log.insert(0, dict(s=now, t=text, u=url))
+    def pair(k):
+        a, b = prev.get(k), new.get(k)
+        return (a, b) if a and b and b["at"] > a["at"] else (None, None)
+    a, b = pair("advisory")
+    if a and a["level"] != b["level"]:
+        add(f"L'avviso di viaggio americano passa dal livello {a['level']} al livello {b['level']} su 4.", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/cuba-travel-advisory.html")
+    if a and b["departure"] and not a["departure"]:
+        add("L'avviso di viaggio americano ora parla di partenza del personale.", "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/cuba-travel-advisory.html")
+    for k, name, url in (("uk", "Regno Unito", "https://www.gov.uk/foreign-travel-advice/cuba"), ("canada", "Canada", "https://travel.gc.ca/destinations/cuba")):
+        a, b = pair(k)
+        if a and a["level"] != b["level"]:
+            add(f"{name}, avviso di viaggio: da \"{LEVELS[a['level']]}\" a \"{LEVELS[b['level']]}\".", url)
+    a, b = pair("flights")
+    if a:
+        old = {x["id"] for x in a["list"]}
+        for x in b["list"]:
+            if x["id"] not in old and (x["cuba"] or x["new"]):
+                add(("Nuovo divieto di volo che nomina Cuba: " if x["cuba"] else "Nuovo divieto di volo in Florida o Porto Rico: ") + x["place"][:90] + ".", "https://tfr.faa.gov/")
+    a, b = pair("route")
+    if a and bool(a["list"]) != bool(b["list"]):
+        add("La FAA mette in programma rotte obbligate per Miami." if b["list"] else "Le rotte obbligate per Miami escono dal piano della FAA.", "https://nasstatus.faa.gov/")
+    a, b = pair("fleet")
+    if a and b["issued"] > a["issued"]:
+        near = [x["name"] for x in b["ships"] if x["hull"] in b["near"]]
+        add("Nuovo bollettino della flotta americana: " + ("vicino a Cuba " + ", ".join("USS " + n for n in near) if near else "nessuna portaerei o grande nave da sbarco nei Caraibi") + ".", b["url"])
+    a, b = pair("aircraft")
+    if a and b["usual"] is not None and b["n"] > b["peak"] and b["n"] >= b["usual"] + 5:
+        add("Più aerei militari del solito tra Cuba e il sud della Florida.", "https://adsb.lol/")
+    a, b = pair("official")
+    if a:
+        old = {x["u"] for x in a["list"]}
+        for x in b["list"]:
+            if x["u"] not in old and now - x["s"] < 3 * DAY:
+                add(f"{x['d']}, nuovo comunicato: {x['t']}", x["u"])
+    return dict(at=now, since=(prev.get("log") or {}).get("since", now), list=[x for x in log if now - x["s"] < 60 * DAY][:60])
+
 def collect(prev=None):
     prev, now = prev or {}, int(time.time() * 1000)
     def one(k):
@@ -156,4 +201,5 @@ def collect(prev=None):
             print(f"{k}: fonte non disponibile ({e!r})", file=sys.stderr)
             return k, prev.get(k)
     with ThreadPoolExecutor() as p:
-        return dict(p.map(one, SOURCES))
+        new = dict(p.map(one, SOURCES))
+    return dict(new, log=changes(prev, new, now))

@@ -79,7 +79,7 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <p id="brief" hidden></p>
 <div id="alarm" role="alert" hidden style="margin-top:18px"></div>
 <div id="since" hidden></div>
-<p class="when">Testi e segnali ricavati da articoli di stampa del 22-26 dicembre 2026. Previsioni, controlli e notizie si aggiornano da soli.</p>
+<p class="when">Testi scritti la sera del 26 dicembre 2026, da articoli del 22-26 dicembre. Il resto si aggiorna da solo.<span id="fresh"></span></p>
 <p id="old" hidden></p>
 </div>
 <figure><svg class="map" id="map" viewBox="0 0 720 636" role="img" aria-label="Mappa schematica di Cuba e della Florida: Tampa con gli aerei cisterna, Miami, L'Avana, Guantánamo e il punto in cui è stata vista la nave americana"></svg>
@@ -90,7 +90,7 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <main>
 <section class="band" id="quadro"><div class="in">
 <h2>Il quadro adesso</h2>
-<p class="lead">Nove indicatori. Aprine uno per vedere i dettagli, la fonte e che cosa lo farebbe peggiorare. "Da seguire" vuol dire insolito o in movimento, non che un attacco sia vicino.</p>
+<p class="lead">Dieci indicatori. Aprine uno per vedere i dettagli, la fonte e che cosa lo farebbe peggiorare. "Da seguire" vuol dire insolito o in movimento, non che un attacco sia vicino.</p>
 <p id="count" style="font-weight:600;margin-bottom:16px" role="status"></p>
 <div id="board"></div>
 <p class="note" id="autoState" role="status" style="margin-top:12px"></p>
@@ -139,7 +139,11 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 
 <section class="band" id="cronologia" style="padding-top:0"><div class="in">
 <h2>Come si è arrivati qui</h2>
-<p class="lead">I passaggi principali, dal più recente.</p>
+<p class="lead">Prima i cambiamenti che il sito annota da solo, poi i passaggi principali scritti a mano. Dal più recente.</p>
+<h3>Annotati in automatico</h3>
+<ol class="time" id="log"></ol>
+<p class="note" id="logNo" style="margin:8px 0 0"></p>
+<h3 style="margin-top:30px">I passaggi principali</h3>
 <ol class="time" id="time"></ol>
 <details><summary>Da gennaio a maggio 2026</summary><ol class="time" id="time2"></ol></details>
 </div></section>
@@ -153,8 +157,9 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 
 <footer class="band foot" style="padding-top:0"><div class="in">
 <h2>Come leggere questa pagina</h2>
-<p>Non c'è un indice di rischio unico: sarebbe un numero inventato. Nel quadro, gli indicatori automatici passano ad "Allarme" solo con regole fisse: una portaerei o una grande nave da sbarco segnalata nei Caraibi, un divieto di volo che nomina Cuba, un avviso americano sopra il livello 2, un invito di Londra o Ottawa a non partire affatto, una previsione almeno al 50%. Casa Bianca, truppe, aerei cisterna e diplomazia sono giudizi scritti a mano, con la data.</p>
-<p>La risposta in alto cambia da sola solo per fatti gravi: una previsione almeno al 50% o chiusa con un Sì, un divieto di volo che nomina Cuba, la partenza del personale americano. Le altre novità, come un salto di 10 punti in un giorno, compaiono in un riquadro sotto la risposta.</p>
+<p>Non c'è un indice di rischio unico: sarebbe un numero inventato. Nel quadro, gli indicatori automatici passano ad "Allarme" solo con regole fisse: almeno tre testate principali che nei titoli danno un attacco per avvenuto, una portaerei o una grande nave da sbarco segnalata nei Caraibi, un divieto di volo che nomina Cuba, un avviso americano sopra il livello 2, un invito di Londra o Ottawa a non partire affatto, una previsione almeno al 50%. Casa Bianca, truppe, aerei cisterna e diplomazia sono giudizi scritti a mano, con la data.</p>
+<p>La risposta in alto cambia da sola solo per fatti gravi: tre testate che danno un attacco per avvenuto, una previsione almeno al 50% o chiusa con un Sì, un divieto di volo che nomina Cuba, la partenza del personale americano. Le altre novità, come un salto di 10 punti in un giorno, compaiono in un riquadro sotto la risposta.</p>
+<p>La lettura dei titoli è automatica, con parole chiave in italiano e in inglese. Può sbagliare in entrambi i sensi e arriva solo quando il sito si aggiorna, anche con ore di ritardo.</p>
 <p>I segnali militari sono ambigui, perché le stesse mosse servono a preparare un attacco, a fare pressione o ad addestrarsi.</p>
 <p>Non usarla per decisioni di sicurezza o di viaggio. Se devi partire o sei a Cuba, segui <a href="https://www.viaggiaresicuri.it">Viaggiare Sicuri</a> della Farnesina.</p>
 </div></footer>
@@ -255,12 +260,19 @@ function visit(){if(!('level'in cur)||!('strike'in cur||'none'in cur))return;try
  $('since').hidden=false;$('since').replaceChildren(el('strong',{textContent:`Dalla tua ultima visita (${ora(base.seen)})`}),r.length?el('ul',{},...r.map(t=>el('li',{textContent:t}))):el('p',{textContent:('none'in cur?'A':'Probabilità, a')+'vviso di viaggio e divieti di volo non sono cambiati.',style:'margin:4px 0 0'}))}
 function brief(l){const q=l.filter(o=>o.k!='clash');$('brief').hidden=!q.length;$('brief').replaceChildren(...q.map(o=>el('span',{},el('b',{textContent:pc(o.p)}),`${o.k=='strike'?'attacco':'invasione'} entro il ${new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'America/New_York'})}`)));
  document.title=q.length?`${pc(q[0].p)} ${q[0].k=='strike'?'attacco':'invasione'}, Cuba`:'Cuba, stato di allerta'}
-let mem={},hist=SNAPSHOT.history,last=[],yes=[],sg=null;
+let seenK='',mem={},hist=SNAPSHOT.history,last=[],yes=[],sg=null;
 const pc=p=>p<.01?'<1%':p>.99?'>99%':Math.round(p*100)+'%';
 // Allarme: sostituisce la frase d'apertura. Soglie: +10 punti in 24 ore, oppure almeno 50%.
 const JUMP=.1,HIGH=.5,NAME={strike:'un attacco',invade:'un\'invasione',clash:'uno scontro armato'};
+// Titoli delle ultime 24 ore che danno un attacco per avvenuto. Le ipotesi ("potrebbe", "fears", domande) sono escluse.
+const YES=[/\b(US|U\.S\.|United States|American?|Trump|Pentagon)\b.{0,45}\b(strikes|struck|bombs|bombed|bombing|attacks|attacked|invades|invaded)\b.{0,30}\b(Cuban?|Havana)\b/i,/\b(launch(es|ed)|begins|began|starts|started|carr(ies|ied) out|conducts|conducted)\b.{0,40}\b((air ?)?strikes?|attacks?|invasion|assault|operation|raids?)\b.{0,30}\b(Cuban?|Havana)\b/i,/\b(troops|marines|forces)\b.{0,20}\b(land|landed|enter|entered|storm|stormed)\b.{0,15}\b(Cuba|Havana)\b/i,/\b(explosions?|blasts?)\b.{0,30}\b(Havana|Cuba)\b/i,/\b(Cuba|Havana)\b.{0,20}\b(under attack|hit by|bombed|invaded)\b/i,
+ /\b(Usa|Stati Uniti|americani|Trump|Pentagono)\b.{0,45}\b(attaccano|attacca|bombardano|bombarda|colpiscono|colpisce|invadono|invade|(hanno|ha|abbiamo) (attaccato|bombardato|colpito|invaso))\b.{0,30}(\bCuba\b|Avana)/i,/\b(iniziat[oa]|cominciat[oa]|scattat[oa]|in corso|al via)\b.{0,30}\b(attacco|invasione|raid|bombardament[oi]|operazione)\b.{0,40}(\bCuba\b|Avana)/i,/(\bCuba\b|Avana).{0,30}\b(iniziat[oa]|cominciat[oa]|scattat[oa]|in corso|al via)\b.{0,30}\b(attacco|invasione|raid|bombardament[oi])\b/i,/\b(esplosioni|bombe|raid|bombardamenti)\b.{0,15}\b(a|all|su|sull|contro)\b.{0,3}(Cuba\b|L?.?Avana)/i,/\b(marines|truppe|soldati)\b.{0,25}\b(sbarca(no|ti)|entra(no|ti))\b.{0,15}(\bCuba\b|Avana)/i,/\b(attacco|raid|invasione|bombardament[oi])\b.{0,20}(\bCuba\b|Avana).{0,8}\bin corso\b/i,/(\bCuba\b|Avana).{0,12}(sotto attacco|bombardata|invasa)/i],
+ NOT=/\?|\b(if|could|may|might|would|will|should|can|not|no|never|fears?|feared|threat\w*|warns?|warning|possible|potential\w*|ahead|before|weigh\w*|against|plans?|planning|risks?|scenarios?|imminent|what|how|why|when|poll|history|anniversary|drills?|exercises?|training|cyber\w*|verbal\w*|critics|sanctions?|1961|1962|1983|1989|1998|Iran|se|non|possibil\w*|potrebbe\w*|vuole|paura|timor\w*|tem\w+|rischi\w*|minacc\w*|ipotesi|scenar\w+|pront[oia]|imminente|verso|prepara\w*|esercitazion\w*|parole|sanzion\w*|critic\w*|storia|anniversario|valut\w+|eventuale)\b/i;
+const hit=t=>YES.some(r=>r.test(t))&&!NOT.test(t);
+const attack=()=>{const L=[mem.it,mem.en].filter(Boolean);const o=L.length?{at:Math.min(...L.map(x=>x.at)),l:[...new Map(L.flatMap(x=>x.a).filter(n=>n.m&&n.s>Date.now()-864e5&&hit(n.t)).map(n=>[n.d.replace(/^Agenzia |\.(it|com)$/g,''),n])).values()]}:null;return o&&(L.length==2||o.l.length)?o:null};
 // Fatti gravi (G): cambiano la risposta in alto. Altre novità (r): riquadro sotto la risposta.
-function alarm(){const G=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda su ${NAME[k]}.`),r=[];
+function alarm(){const G=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda su ${NAME[k]}.`),r=[],A=attack();
+ if(A?.l.length)(A.l.length>2?G:r).push(`${A.l.length==1?'Una testata principale dà':A.l.length+' testate principali danno'} un attacco per avvenuto: ${A.l.map(n=>n.d).join(', ')}. Controlla i titoli.`);
  for(const o of last)if(o.p>=HIGH)G.push(`La probabilità di ${NAME[o.k]} è al ${pc(o.p)}.`);else if(o.day>=JUMP-1e-9)r.push(`La probabilità di ${NAME[o.k]} è salita di ${Math.round(o.day*100)} punti in 24 ore, al ${pc(o.p)}.`);
  const a=sg?.advisory,f=sg?.flights;
  if(a?.departure)G.push('L\'avviso di viaggio americano parla di partenza del personale da Cuba.');else if(a?.level>2)r.push(`Il governo americano ha portato l'avviso su Cuba al livello ${a.level} su 4.`);
@@ -274,7 +286,9 @@ const giorno=(d,y)=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:
 function board(){const{fleet:n,flights:f,route:o,advisory:a,uk,canada:c}=sg||{},no='Dato non disponibile in questo momento.',big=last.filter(x=>x.k!='clash'),top=Math.max(...big.map(x=>x.p));
  const cv=n?.ships.filter(x=>/^CVN/.test(x.hull))||[],by={};for(const x of cv)(by[where(x.place)]??=[]).push(x);
  const near=n?.ships.filter(x=>n.near.includes(x.hull))||[],mil=sg?.aircraft,many=mil?.usual!=null&&mil.n>mil.peak&&mil.n>=mil.usual+5,old=n&&Date.now()-n.issued>12*864e5;
- const R=[['Casa Bianca',1,'Trump dice che deciderà nelle prossime settimane'+H+'.','Un ultimatum con una data, o una notifica formale al Congresso.'],
+ const A=attack(),K=A&&A.at+A.l.map(n=>n.u).join();if(A&&K!=seenK&&(seenK=K))more('Notizie di un attacco',el('p',{textContent:'Il sito legge i titoli delle ultime 24 ore, in italiano e in inglese. Servono tre testate diverse per passare ad Allarme.'}),A.l.length?el('ul',{},...A.l.map(n=>el('li',{},el('a',{href:/^https?:/.test(n.u)?n.u:'#',textContent:n.t}),` (${n.d}, ${ora(n.s)})`))):'',el('small',{},`Titoli letti il ${ora(A.at)}. `,el('a',{href:'#notizie',textContent:'Vedi le notizie'})));
+ const R=[['Notizie di un attacco',A?A.l.length>2?2:A.l.length?1:0:null,A?A.l.length?`${A.l.length==1?'Una testata principale lo dà':A.l.length+' testate principali lo danno'} per avvenuto.`:'Nessuna testata principale dà un attacco per avvenuto.':no,'Tre testate principali che lo danno per avvenuto.'],
+ ['Casa Bianca',1,'Trump dice che deciderà nelle prossime settimane'+H+'.','Un ultimatum con una data, o una notifica formale al Congresso.'],
  ['Truppe in zona',1,'Centinaia di militari ed esercitazioni vicino a Guantánamo, senza numeri ufficiali'+H+'.','L\'arrivo di migliaia di soldati. Per un\'invasione ne servirebbero almeno 100.000.'],
  ['Portaerei e navi da sbarco',n?near.length?2:old?null:0:null,n?(near.length?`Vicino a Cuba: ${near.map(x=>'USS '+x.name).join(', ')}.`:`Nessuna segnalata nei Caraibi. Portaerei: ${Object.entries(by).map(([k,v])=>`${v.length} ${k}`).join(', ')||'nessuna in elenco'}.`)+` Bollettino del ${giorno(n.issued)}${old?', ormai vecchio':''}.`:no,'Un gruppo navale con migliaia di Marines che entra nei Caraibi.'],
  ['Aerei militari',1,'Circa 20 aerei cisterna spostati in Florida'+H+'.'+(mil?` All'ultima lettura, visibili tra Cuba e la Florida: ${mil.n}${many?', più del solito':''}.`:''),'Caccia e bombardieri spostati verso la Florida o Porto Rico.'],
@@ -294,6 +308,8 @@ const ADV=['nessun avviso particolare','attenzione, o solo alcune zone sconsigli
 const TYPE={VIP:'visita di autorità',SECURITY:'sicurezza',HAZARDS:'pericolo',SPECIAL:'speciale','UAS PUBLIC GATHERING':'droni, evento pubblico'};
 async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/6e4));cur.level=sg.advisory?.level??null;if(sg.flights)cur.tfr=sg.flights.list.map(x=>x.id);visit();const{advisory:a,flights:f,aircraft:c,fleet:n,route:o,uk,canada:ca,official:of}=sg,when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n}));
  const no=()=>el('p',{textContent:'La fonte non ha ancora risposto.'}),P=t=>el('p',{textContent:t}),U=l=>l.length?el('ul',{},...l.map(t=>el('li',{},...[t].flat()))):'',h4=t=>el('h4',{textContent:t});planes(c);
+ {const g=sg.log;$('log').replaceChildren(...(g?.list||[]).slice(0,12).map(x=>row([ora(x.s),x.t,/^https:/.test(x.u)&&['Fonte',x.u]])));$('logNo').textContent=!g?'Registro non ancora disponibile.':g.list.length?`Registro attivo dal ${giorno(g.since)}.`:`Registro attivo dal ${giorno(g.since)}: nessun cambiamento finora in avvisi di viaggio, divieti di volo, flotta e comunicati.`;
+ const fr=Math.max(...['advisory','flights','aircraft','uk','canada','route'].map(k=>sg[k]?.at||0));$('fresh').textContent=fr?` Ultimo controllo automatico: ${ora(fr)}.`:''}
  more('Personale americano a Cuba',...a?[P(a.departure?'L\'avviso parla di partenza del personale: leggilo subito.':`Avviso datato ${giorno(a.updated,1)}.`),when(a,'Dipartimento di Stato','https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/cuba-travel-advisory.html')]:[no()]);
  more('Divieti di volo e rotte',h4('Divieti in Florida e Porto Rico'),...f?[P(`${f.list.length} attivi. Nuovi negli ultimi 7 giorni, visite di autorità escluse: ${f.list.filter(x=>x.new).length||'nessuno'}. La lista della FAA può essere incompleta.`),U(f.list.slice(0,6).map(x=>`${x.place.replace(/,\s*(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,.*/i,'')} (${TYPE[x.type]||x.type.toLowerCase()}, dal ${new Date(x.made).toLocaleDateString('it-IT',{day:'numeric',month:'short'})})`)),when(f,'FAA','https://tfr.faa.gov/')]:[no()],
   h4('Rotte obbligate per Miami'),...o?[P(o.list.length?'Il piano operativo della FAA prevede la rotta usata in questi giorni per "operazioni speciali". Non cita Cuba. Gli orari sono UTC, un\'ora in meno dell\'Italia d\'inverno.':'La rotta usata per "operazioni speciali" non è più nel piano operativo della FAA.'),U(o.list.map(x=>`${x.name.replace(/_/g,' ')}, ${x.when.replace(/^AFTER/i,'dopo le').replace(/^UNTIL/i,'fino alle').replace(/(\d\d)(\d\d)$/,'$1:$2')}`)),when(o,'FAA','https://nasstatus.faa.gov/')]:[no()]);
@@ -347,10 +363,10 @@ const show=(c,msg)=>{const all=(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)),to
 const KS=['it','en','gov','ind'];
 async function news(k){if(k!=lang)wide=false;lang=k;$('mainL').hidden=k.length>2;for(const j of KS)$('t-'+j).setAttribute('aria-pressed',j==k);
  show(mem[k],'Cerco le ultime notizie…');
- try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/6e4)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.${mem[k].missing?.length?` Non hanno risposto: ${mem[k].missing.join(', ')}.`:''}${k=='gov'||k=='ind'?' Titoli quasi tutti in spagnolo, scelti in automatico con parole chiave.':''}`:'Nessun titolo negli ultimi tre giorni.')}
+ try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/6e4)}`);alarm();if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.${mem[k].missing?.length?` Non hanno risposto: ${mem[k].missing.join(', ')}.`:''}${k=='gov'||k=='ind'?' Titoli quasi tutti in spagnolo, scelti in automatico con parole chiave.':''}`:'Nessun titolo negli ultimi tre giorni.')}
  catch{if(lang==k)show(mem[k],mem[k]?`Connessione persa: titoli del ${ora(mem[k].at)}.`:'Le notizie non sono disponibili in questo momento. Riprova tra qualche minuto.')}}
 $('allNews').onclick=()=>{wide=true;show(mem[lang],stato);$('news').children[8]?.querySelector('a').focus()};
 $('main').onchange=()=>show(mem[lang],stato);
-for(const j of KS)$('t-'+j).onclick=()=>news(j);news('it').then(async()=>{for(const j of KS.slice(1))try{mem[j]??=await get(`news-${j}.json?t=${Math.floor(Date.now()/6e4)}`)}catch{}sources()});
-setInterval(()=>document.hidden||news(lang),9e5);
+for(const j of KS)$('t-'+j).onclick=()=>news(j);news('it');for(const j of KS.slice(1))get(`news-${j}.json?t=${Math.floor(Date.now()/6e4)}`).then(x=>{mem[j]??=x;sources();alarm()},()=>{});
+setInterval(async()=>{if(document.hidden)return;await news(lang);for(const j of['it','en'])if(j!=lang)try{mem[j]=await get(`news-${j}.json?t=${Math.floor(Date.now()/6e4)}`)}catch{}alarm()},9e5);
 }</script></body></html>

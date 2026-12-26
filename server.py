@@ -11,8 +11,8 @@ from pathlib import Path
 import controlli
 
 PORT = 8711
-FEEDS = {"it": ("cuba (invasione OR militare OR \"stati uniti\") when:3d", "hl=it&gl=IT&ceid=IT:it"),
-         "en": ("cuba (invasion OR \"military action\" OR warship) when:3d", "hl=en-US&gl=US&ceid=US:en")}
+FEEDS = {"it": ("cuba (invasione OR attacco OR militare OR \"stati uniti\") when:3d", "hl=it&gl=IT&ceid=IT:it"),
+         "en": ("cuba (invasion OR strikes OR attack OR \"military action\" OR warship) when:3d", "hl=en-US&gl=US&ceid=US:en")}
 # Giornali cubani: dello Stato e indipendenti (molti di questi sono fatti in esilio o critici verso il governo)
 CUBAN = {"gov": {"Granma": "https://www.granma.cu/feed", "Cubadebate": "http://www.cubadebate.cu/feed/"},
          "ind": {"14ymedio": "https://www.14ymedio.com/rss/", "Diario de Cuba": "https://diariodecuba.com/rss.xml",
