@@ -42,7 +42,7 @@ svg.ch{display:block;width:100%;height:270px}
 .auto ul{margin:10px 0;padding-left:18px;font-size:15px}.auto small{display:block;margin-top:10px;font-size:14px;color:var(--soft)}
 .long{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:30px 44px}
 .long h3{margin-bottom:6px}.long .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:12px;align-items:center;padding:5px 0;font-size:15px}.long .r u{display:block;height:12px;background:var(--line);text-decoration:none}.long .r i{display:block;height:100%;background:var(--blue)}.long .r b{text-align:right;font-variant-numeric:tabular-nums}.long small{font-size:14px;color:var(--soft)}
-label{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--blue)}.new{color:var(--red);font-weight:700}
+[hidden]{display:none!important}label{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--blue)}.new{color:var(--red);font-weight:700}
 .sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
 .sig h3{font-size:21px;padding-bottom:10px;border-bottom:3px solid currentColor}
 .sig .hot h3{color:var(--red)}
@@ -50,10 +50,15 @@ label{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:poi
 .sig li{padding:14px 0;border-bottom:1px solid var(--line)}
 .sig strong{display:block;line-height:1.35}
 .sig a{font-size:14px;color:var(--blue)}
-.next{background:var(--deep);color:#fff}
-.next .lead{color:#cfe9ec}
-.next ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 36px}
-.next li strong{display:block;font-size:19px;line-height:1.3;margin-bottom:4px}
+.nav{background:var(--deep);color:#fff;position:sticky;top:0;z-index:2}.nav .in{display:flex;overflow-x:auto;gap:4px 26px;padding:0 max(5vw,16px);max-width:calc(1240px + 10vw)}.nav .in{scrollbar-width:none}.nav a{flex:none;white-space:nowrap;text-decoration:none;font-weight:600;min-height:46px;display:flex;align-items:center}.nav a:hover{text-decoration:underline}
+section{scroll-margin-top:46px}section[style]{scroll-margin-top:78px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 140px minmax(0,2fr) minmax(0,1.5fr);gap:4px 26px;padding:14px 0;border-top:1px solid var(--line)}.q:last-child{border-bottom:1px solid var(--line)}
+.q h3{font-size:17px}.q p{font-size:16px}.q .w{color:var(--soft);font-size:15px}.q.head{border:0;padding:0 0 8px;font-size:14px;color:var(--soft);font-weight:600}
+.tag{font-weight:700;font-size:15px;white-space:nowrap}.tag::before{content:"";display:inline-block;width:11px;height:11px;margin-right:8px;border:2px solid currentColor;border-radius:50%}.tag.t1::before{background:linear-gradient(currentColor 50%,transparent 50%)}.tag.t2{color:var(--red)}.tag.t2::before{background:currentColor}.tag.t0{color:var(--blue)}.tag.tx{color:var(--soft)}
+.time{list-style:none;margin:0;padding:0;max-width:940px}.time li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 24px;padding:12px 0;border-bottom:1px solid var(--line)}.time b{font-weight:700}.time a,.sc a{font-size:14px;color:var(--blue)}
+summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;display:flex;align-items:center;margin-top:10px}summary::before{content:"+";font-size:22px;width:24px}details[open] summary::before{content:"−"}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:38px 48px}.sc h3{font-size:21px;margin-bottom:6px}.sc dl{margin:12px 0 8px;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:8px 14px}.sc dt{font-weight:700}.sc dd{margin:0}
+.src{width:100%;border-collapse:collapse;font-size:15px}.src th{text-align:left;font-size:14px;color:var(--soft)}.src td,.src th{padding:9px 16px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}.src a{color:var(--blue)}.bad{color:var(--red);font-weight:600}
 .tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 button{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
 button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
@@ -62,23 +67,31 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 #news a{font-weight:600;line-height:1.35;text-decoration:none}#news a:hover{text-decoration:underline}
 #news small{display:block;color:var(--soft);font-size:14px}
 .foot p{max-width:75ch;margin-bottom:12px}
-@media(max-width:860px){.hero .in,.sig{grid-template-columns:minmax(0,1fr)}#news{columns:1}}
+@media(max-width:860px){.q{grid-template-columns:minmax(0,1fr) auto}.q p{grid-column:1/-1}.q.head{display:none}.q .w::before{content:"Sarebbe peggio con: ";font-weight:600}.time li{grid-template-columns:minmax(0,1fr)}.src td:nth-child(2),.src th:nth-child(2){display:none}.hero .in,.sig{grid-template-columns:minmax(0,1fr)}#news{columns:1}}
 </style></head><body>
 
 <header class="band hero"><div class="in"><div>
 <h1>Gli Stati Uniti stanno per invadere Cuba?</h1>
-<p id="top"><strong>Al 26 dicembre non risulta alcuna invasione né un attacco. Il rischio però è reale:</strong> Trump ha detto che deciderà nelle prossime settimane se serve un'azione militare, e ci sono forze americane vicino all'isola.</p>
+<p id="top"><strong>Al 26 dicembre non risulta alcuna invasione né un attacco. Il rischio però è reale:</strong> Trump ha detto che deciderà nelle prossime settimane se serve un'azione militare, e ci sono forze americane vicino all'isola. Non risultano però i grandi preparativi che servirebbero per un'invasione su larga scala.</p>
 <div id="alarm" role="alert" hidden style="margin-top:18px"></div>
 <p id="brief" hidden></p>
 <div id="since" hidden></div>
-<p class="when">Testi e segnali ricavati da articoli di stampa del 22-26 dicembre 2026. Mercati, controlli e notizie si aggiornano da soli.</p>
+<p class="when">Testi e segnali ricavati da articoli di stampa del 22-26 dicembre 2026. Previsioni, controlli e notizie si aggiornano da soli.</p>
 <p id="old" hidden></p>
 </div>
 <svg class="map" id="map" viewBox="0 0 720 470" role="img" aria-label="Mappa schematica di Cuba e della Florida con Miami, L'Avana, Guantánamo e il punto in cui è stata vista la nave americana"></svg>
 </div></header>
+<nav class="nav" aria-label="Sezioni"><div class="in"><a href="#quadro">Il quadro</a><a href="#previsioni">Previsioni</a><a href="#controlli">Controlli</a><a href="#segnali">Segnali</a><a href="#scenari">Scenari</a><a href="#cronologia">Cronologia</a><a href="#notizie">Notizie</a><a href="#fonti">Fonti</a></div></nav>
 
 <main>
-<section class="band"><div class="in">
+<section class="band" id="quadro"><div class="in">
+<h2>Il quadro adesso</h2>
+<p class="lead">Otto indicatori, che cosa dicono oggi e che cosa li farebbe peggiorare. "Da seguire" vuol dire insolito o in movimento, non che un attacco sia vicino.</p>
+<p id="count" style="font-weight:600;margin-bottom:16px" role="status"></p>
+<div id="board"></div>
+</div></section>
+
+<section class="band" id="previsioni" style="padding-top:0"><div class="in">
 <h2>Quanto ci crede chi scommette</h2>
 <p class="lead">Prezzi di Polymarket letti come probabilità. Sono opinioni di chi rischia denaro, non previsioni ufficiali: reagiscono in fretta alle notizie e possono sbagliare. Un attacco aereo e un'invasione sono domande diverse.</p>
 <p id="state" role="status">Carico i prezzi…</p>
@@ -89,47 +102,62 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
+<h2>Un secondo parere: Manifold</h2>
+<p class="lead">Un altro sito di previsioni, indipendente da Polymarket. Si gioca con moneta finta e i partecipanti sono pochi, quindi pesa meno. È utile perché guarda oltre il 31 dicembre, quando scadono le due domande qui sopra.</p>
+<div class="long" id="mani"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
 <h2>E nei prossimi mesi?</h2>
 <p class="lead">Altre domande aperte su Polymarket, con scadenze più lontane. Dove è scritto "pochi scambi" bastano poche scommesse a spostare il numero: prendilo con cautela.</p>
 <div class="long" id="long"></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="in">
+<section class="band" id="controlli" style="padding-top:0"><div class="in">
 <h2>Controlli automatici</h2>
-<p class="lead">Tre fonti pubbliche lette circa ogni mezz'ora. Quello che non cambia è un'informazione utile, ma nessuna di queste fonti può escludere un attacco.</p>
+<p class="lead">Sette controlli su fonti pubbliche, con la data dell'ultima lettura. Anche quello che non cambia è un'informazione, ma nessuna di queste fonti può escludere un attacco.</p>
 <div class="auto" id="auto"></div>
 <p class="note" id="autoState" role="status"></p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="in">
+<section class="band" id="segnali" style="padding-top:0"><div class="in">
 <h2>I segnali, uno per uno</h2>
 <p class="lead">Situazione al 26 dicembre: che cosa si vede, che cosa frena e che cosa non ho potuto confermare.</p>
 <div class="sig" id="sig"></div>
 </div></section>
 
-<section class="band next"><div class="in">
-<h2>Che cosa cambierebbe il quadro</h2>
-<p class="lead">Se compare più di uno di questi segnali, confermato da fonti ufficiali o da più testate, la situazione è peggiorata.</p>
-<ol>
-<li><strong>Portaerei o navi da sbarco</strong>Un gruppo navale con migliaia di Marines vicino a Cuba. A gennaio, prima della cattura di Maduro, c'era una portaerei.</li>
-<li><strong>Cieli chiusi</strong>Un divieto di volo su Cuba o sullo stretto della Florida, non solo rotte deviate.</li>
-<li><strong>Ambasciata svuotata</strong>L'ordine al personale americano di lasciare L'Avana.</li>
-<li><strong>Annuncio della Casa Bianca</strong>Un ultimatum con una data, o una notifica formale al Congresso.</li>
-</ol>
+<section class="band" id="scenari" style="padding-top:0"><div class="in">
+<h2>Che cosa potrebbe succedere</h2>
+<p class="lead">I quattro scenari di cui discutono gli esperti citati dalla stampa. Nessuno di loro dà una percentuale. Per PBS, un'operazione mirata è ritenuta più probabile di un'invasione con occupazione.</p>
+<div class="sc" id="sc"></div>
 </div></section>
 
-<section class="band" id="notizie"><div class="in">
+<section class="band" id="cronologia" style="padding-top:0"><div class="in">
+<h2>Come si è arrivati qui</h2>
+<p class="lead">I passaggi principali, dal più recente.</p>
+<ol class="time" id="time"></ol>
+<details><summary>Da gennaio a maggio 2026</summary><ol class="time" id="time2"></ol></details>
+</div></section>
+
+<section class="band" id="notizie" style="padding-top:0"><div class="in">
 <h2>Ultime notizie</h2>
-<p class="lead">Titoli degli ultimi tre giorni presi in automatico da Google News, i più recenti prima. Le "testate principali" sono una scelta fatta da chi ha creato il sito, non un bollino di verità.</p>
-<div class="tabs"><button id="t-it" aria-pressed="true">In italiano</button><button id="t-en" aria-pressed="false">In inglese</button><label><input type="checkbox" id="main" checked>Solo testate principali</label></div>
+<p class="lead">Titoli degli ultimi tre giorni, i più recenti prima. Confronta i punti di vista: i giornali di Stato cubani riportano la linea del governo, quelli indipendenti sono spesso critici verso di esso. Le "testate principali" sono una scelta di chi ha creato il sito, non un bollino di verità.</p>
+<div class="tabs"><button id="t-it" aria-pressed="true">In italiano</button><button id="t-en" aria-pressed="false">In inglese</button><button id="t-gov" aria-pressed="false">Stampa di Stato cubana</button><button id="t-ind" aria-pressed="false">Stampa cubana indipendente</button><label id="mainL"><input type="checkbox" id="main" checked>Solo testate principali</label></div>
 <ul id="news"></ul>
 <p class="note" id="newsState" role="status"></p>
+</div></section>
+
+<section class="band" id="fonti" style="padding-top:0"><div class="in">
+<h2>Le fonti</h2>
+<p class="lead">Da dove arriva ogni dato automatico e quando è stato letto l'ultima volta. Gli articoli usati per segnali, scenari e cronologia sono collegati accanto a ogni voce.</p>
+<table class="src"><thead><tr><th>Fonte</th><th>Che cosa dà</th><th>Ultima lettura</th></tr></thead><tbody id="src"></tbody></table>
 </div></section>
 </main>
 
 <footer class="band foot" style="padding-top:0"><div class="in">
 <h2>Come leggere questa pagina</h2>
-<p>Non c'è un indice di rischio unico: sarebbe un numero inventato. I segnali militari sono ambigui, perché le stesse mosse servono a preparare un attacco, a fare pressione o ad addestrarsi.</p>
+<p>Non c'è un indice di rischio unico: sarebbe un numero inventato. Nel quadro, gli indicatori automatici passano ad "Allarme" solo con regole fisse: una portaerei o una grande nave da sbarco segnalata nei Caraibi, un divieto di volo che nomina Cuba, un avviso americano sopra il livello 2, un invito di Londra o Ottawa a non partire affatto, una previsione almeno al 50% o salita di 10 punti in un giorno. Casa Bianca, truppe e diplomazia sono giudizi scritti a mano, con la data.</p>
+<p> I segnali militari sono ambigui, perché le stesse mosse servono a preparare un attacco, a fare pressione o ad addestrarsi.</p>
 <p>Non usarla per decisioni di sicurezza o di viaggio. Se devi partire o sei a Cuba, segui <a href="https://www.viaggiaresicuri.it">Viaggiare Sicuri</a> della Farnesina.</p>
 </div></footer>
 
@@ -142,7 +170,7 @@ const get=async u=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),150
 const ora=d=>new Date(d).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 
 // Data dell'ultima revisione a mano: aggiornala quando cambi testi e segnali.
-const REVIEWED=new Date(2026,11,26,16,0);
+const REVIEWED=new Date(2026,11,26,19,0);
 const age=Math.floor((Date.now()-REVIEWED)/864e5);
 if(age>=2){$('old').hidden=false;$('old').textContent=`Attenzione: testi e segnali non vengono rivisti da ${age} giorni. Guarda i mercati e le notizie qui sotto.`}
 
@@ -160,23 +188,49 @@ pt(-75.12,19.93,'Guantánamo:|esercitazioni',-8,24,'end','#ff5a68');
 m.append(s('text',{x:X(-79.6),y:Y(24.1)},'Stretto della Florida'),s('text',{x:X(-79.7),y:Y(22.2)+3,class:'on','text-anchor':'middle',style:'fill:#10262b'},'Cuba'))}
 
 // Segnali
-const AJ=['Al Jazeera, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far'],CBS=['CBS News, 22 dicembre','https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/'],NBC=['NBC News, 24 dicembre','https://www.nbcnews.com/politics/donald-trump/trump-decide-military-action-cuba-weapons-rcna616313'],FAA=['Express Tribune','https://tribune.com.pk/story/2647493/citing-unspecified-special-operations-us-aviation-regulator-reroutes-south-florida-bound-flight-cuba'];
+const AJ=['Al Jazeera, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/us-warship-seen-near-cuba-after-trumps-latest-threat-what-we-know-so-far'],CBS=['CBS News, 22 dicembre','https://www.cbsnews.com/news/united-states-cuba-military-activity-havana/'],NBC=['NBC News, 24 dicembre','https://www.nbcnews.com/politics/donald-trump/trump-decide-military-action-cuba-weapons-rcna616313'],NBC2=['NBC News, 26 dicembre','https://nbcnews.com/world/cuba/us-warship-spotted-cuba-trump-weighs-military-action-rcna616469'],ABC=['ABC News, 18 dicembre','https://abcnews.com/International/pentagon-ramps-military-planning-potential-operation-targeting-cuba/story?id=139050930'],
+AJS=['Al Jazeera, gli scenari, 26 dicembre','https://www.aljazeera.com/news/2026/12/26/as-the-us-threatens-cuba-what-are-the-possible-scenarios'],PBS=['PBS e PolitiFact, 18 dicembre','https://www.pbs.org/newshour/politics/as-trump-administration-rhetoric-against-cuba-rises-how-likely-is-the-u-s-to-invade'],USNI=['USNI News, 21 dicembre','https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026'],CLASH=['Clash Report, 26 dicembre','https://clashreport.com/world/articles/gop-sen-bill-cassidy-says-preemptive-cuba-attack-needs-congress-approval-u3mnay0jgek'],YAH=['International Business Times, 26 dicembre','https://www.yahoo.com/news/politics/articles/u-military-buildup-near-cuba-133842037.html'],FAA=['FAA, avviso 019','https://www.fly.faa.gov/adv/adv_otherdis?adv_date=12262026&advn=19'],SEN=['Antiwar.com, 28 aprile','https://news.antiwar.com/2026/04/28/senate-blocks-effort-to-prevent-trump-from-attacking-cuba/'],WIKI=['Wikipedia, 2026 in Cuba','https://en.wikipedia.org/wiki/2026_in_Cuba'],COL=['Ministero degli Esteri colombiano','https://cancilleria.gov.co/sala-de-prensa/noticias/colombia-anuncia-la-ruptura-de-relaciones-diplomaticas-con-cuba'],AJC=['Al Jazeera, 22 dicembre','https://www.aljazeera.com/news/2026/12/22/china-warns-the-us-over-threats-to-cuba-what-can-it-do'];
+const link=f=>f?el('a',{href:f[1],textContent:f[0]}):'';
 const SIG=[['Fa salire la tensione','hot',[
 ['Trump sta valutando un\'azione militare','Il 24 dicembre ha detto che lo si capirà nelle prossime settimane.',NBC],
-['Una nave americana davanti alla costa nord','La USS Hershel "Woody" Williams, ripresa dai passeggeri di una crociera il 24 dicembre. È una base navale mobile, non una portaerei.',AJ],
+['Piani militari aggiornati','I vertici del Pentagono si sono riuniti per rivedere le opzioni su Cuba. Un funzionario precisa che non è il segno di un\'azione imminente.',ABC],
+['Una nave americana davanti alla costa nord','La USS Hershel "Woody" Williams, il 24 dicembre a circa 12 km da Playa Covarrubias, nell\'est dell\'isola. Il 25 era a sud-est, tra Cuba e Haiti. È una base navale mobile, con elicotteri a bordo.',NBC2],
 ['Centinaia di militari nell\'area','Esercitazioni vicino a Guantánamo con Marines e forze speciali, secondo fonti militari anonime.',CBS],
-['Trinidad e Tobago ritira i diplomatici','Ha lasciato L\'Avana e ridotto le relazioni il 24 dicembre.',AJ]]],
+['Trinidad e Tobago ritira i diplomatici','Ha lasciato L\'Avana e ridotto le relazioni il 24 dicembre. La Colombia le aveva rotte il 15.',AJ]]],
 ['Frena o ridimensiona','',[
+['Nessuna portaerei vicino a Cuba','Al 21 dicembre le due portaerei in missione erano nel Mar Arabico e una terza era in porto in Giappone. Nessuna grande nave da sbarco risultava nei Caraibi.',USNI],
+['Forze molto inferiori a gennaio','Per catturare Maduro c\'erano circa 15.000 militari in zona, che oggi non ci sono, dice l\'analista Rodrigo Acuna.',AJS],
 ['Nessuna decisione annunciata','Mike Waltz, prossimo portavoce della Casa Bianca, dice che la scelta spetta a Trump e non parla di azione imminente.',CBS],
-['Forze minori rispetto a gennaio','Lo schieramento è più piccolo di quello che precedette la cattura di Maduro in Venezuela.',CBS],
-['I contatti non sono interrotti','Trump dice che Rubio parla spesso con Cuba. Díaz-Canel si dice disposto al dialogo, ma minaccia una dura resistenza.',AJ],
+['Dubbi anche tra i repubblicani','I senatori Cassidy e Moran chiedono una minaccia imminente o il voto del Congresso prima di un attacco.',CLASH],
 ['Pressione internazionale','Cina, Russia, Messico e il segretario generale dell\'ONU hanno criticato le minacce o chiesto moderazione.',AJ]]],
 ['Ambiguo o non confermato','',[
-['Voli per Miami deviati','La FAA ha imposto rotte obbligate fino alla sera del 26 dicembre per "operazioni speciali". L\'avviso non cita Cuba.',FAA],
-['Aerei cisterna verso la Florida','Lo sostengono account che seguono i voli. Nessuna conferma ufficiale trovata.',null],
-['Posizione delle portaerei','Non ho potuto leggere il bollettino navale del 21 dicembre: controllalo tu.',['USNI News, posizioni della flotta','https://news.usni.org/category/fleet-tracker']],
-['Il Congresso non ha posto limiti','Il 28 aprile il Senato ha bloccato, 51 a 47, una risoluzione per vietare l\'uso della forza senza autorizzazione.',['Antiwar.com, 28 aprile','https://news.antiwar.com/2026/04/28/senate-blocks-effort-to-prevent-trump-from-attacking-cuba/']]]]];
-$('sig').append(...SIG.map(([h,c,l])=>el('div',{className:c},el('h3',{textContent:h}),el('ul',{},...l.map(([a,b,f])=>el('li',{},el('strong',{textContent:a}),b+' ',f?el('a',{href:f[1],textContent:f[0]}):''))))));
+['Voli per Miami deviati','La FAA ha imposto rotte obbligate per "operazioni speciali" fino alle 3 di notte del 27 dicembre, ora italiana. L\'avviso non cita Cuba.',FAA],
+['Aerei cisterna verso la Florida','Più di una dozzina durante le feste, secondo chi segue i voli. Nessuna conferma ufficiale trovata.',YAH],
+['A che punto sono i contatti','Trump dice che Rubio parla spesso con Cuba, mentre per ABC il dialogo si è ridotto negli ultimi mesi.',AJ],
+['Il Congresso non ha posto limiti','Il 28 aprile il Senato ha bloccato, 51 a 47, una risoluzione per vietare l\'uso della forza senza autorizzazione.',SEN]]]];
+// Scenari: sintesi di quello che dicono gli esperti citati negli articoli
+const SC=[['Pressione senza attacco','Navi, esercitazioni, blocco del petrolio e sanzioni servono a costringere L\'Avana a cedere.','Per Vinicius Mariano de Carvalho, del King\'s College di Londra, lo schieramento è coerente con una strategia di pressione.','Mesi di assedio economico non hanno provocato il crollo del governo, osserva la società CES Intelligence.',[AJS]],
+['Attacchi aerei mirati','Colpire siti di droni e di intelligence, poi forse le difese aeree.','Per il centro studi CSIS, indebolire le difese permetterebbe agli Stati Uniti di volare su Cuba.','Sempre per il CSIS non garantirebbero la caduta del governo. Senza un mandato sarebbero illegali, dice Carvalho.',[AJS]],
+['Un blitz come in Venezuela','Un\'operazione rapida per catturare o uccidere i vertici cubani.','Ted Henken, della City University di New York, la ritiene possibile e plausibile nelle prossime settimane.','Joe Kent, ex capo dell\'antiterrorismo americano, avverte che in Venezuela ci fu molta fortuna e che un successo rapido non risolve il dopo.',[PBS,AJS]],
+['Invasione su larga scala','Entrare con truppe di terra e occupare l\'isola.','John Pike, di GlobalSecurity.org, pensa che le forze americane batterebbero i principali reparti cubani.','Per Al Jazeera è lo scenario meno probabile. Il CSIS stima almeno 100.000 militari e mesi di preparativi visibili. Poi ci sarebbe il rischio di una lunga guerriglia.',[AJS,PBS]]];
+$('sc').append(...SC.map(([h,d,a,b,f])=>el('div',{},el('h3',{textContent:h}),el('p',{textContent:d}),el('dl',{},el('dt',{textContent:'A favore'}),el('dd',{textContent:a}),el('dt',{textContent:'Contro'}),el('dd',{textContent:b})),...f.flatMap((x,i)=>i?[', ',link(x)]:[link(x)]))));
+// Cronologia
+const row=([d,t,f])=>el('li',{},el('b',{textContent:d}),el('span',{},t+' ',link(f)));
+$('time').append(...[['26 dicembre','I voli internazionali per Miami seguono rotte obbligate, per "operazioni speciali" non spiegate.',FAA],
+['24 dicembre','Trump dice che deciderà nelle prossime settimane. Una nave militare americana è filmata davanti alla costa nord. Trinidad e Tobago ritira i diplomatici.',NBC2],
+['22 dicembre','CBS rivela esercitazioni americane vicino a Guantánamo, con Marines e forze speciali.',CBS],
+['21 dicembre','La Cina promette sostegno a Cuba e misure per proteggere i propri interessi.',AJC],
+['18 dicembre','ABC conferma la riunione del Pentagono sui piani per Cuba. Nuove sanzioni colpiscono 5 persone e 11 società.',ABC],
+['15 dicembre','La Colombia rompe le relazioni diplomatiche con Cuba.',COL]].map(row));
+$('time2').append(...[['20 maggio','La giustizia americana incrimina Raúl Castro per l\'abbattimento di due aerei civili nel 1996.',['Dipartimento di Giustizia','https://www.justice.gov/opa/pr/united-states-unseals-superseding-indictment-charging-raul-castro-and-five-castro-regime-co']],
+['7 maggio','Viene pubblicato un ordine di Trump con nuove sanzioni contro i responsabili della repressione a Cuba.',['Gazzetta federale','https://www.federalregister.gov/documents/2026/05/07/2026-09173/imposing-sanctions-on-those-responsible-for-repression-in-cuba-and-for-threats-to-united-states']],
+['28 aprile','Il Senato blocca, 51 a 47, la risoluzione che limitava l\'uso della forza contro Cuba.',SEN],
+['30 marzo','Una petroliera russa con 100.000 tonnellate di greggio arriva a Cuba nonostante il blocco.',WIKI],
+['16 marzo','La rete elettrica crolla e tutta l\'isola resta al buio. La corrente torna il 22.',WIKI],
+['13 marzo','Díaz-Canel conferma colloqui con l\'amministrazione Trump.',WIKI],
+['29 gennaio','Trump firma un ordine che definisce Cuba una minaccia e apre ai dazi contro chi le fornisce petrolio.',['Gazzetta federale','https://www.federalregister.gov/documents/2026/02/03/2026-02250/addressing-threats-to-the-united-states-by-the-government-of-cuba']],
+['3 gennaio','Dopo l\'intervento americano in Venezuela e la cattura di Maduro, a Cuba smette di arrivare il petrolio venezuelano.',WIKI]].map(row));
+$('sig').append(...SIG.map(([h,c,l])=>el('div',{className:c},el('h3',{textContent:h}),el('ul',{},...l.map(([a,b,f])=>el('li',{},el('strong',{textContent:a}),b+' ',link(f)))))));
 
 // Mercati
 const KIND=[['strike',/^US strike on Cuba/i,'Attacco aereo, missili o droni'],['invade',/invade Cuba/i,'Invasione di terra'],['clash',/Cuba military clash/i,'Scontro armato tra le due forze']];
@@ -199,7 +253,7 @@ function visit(){if(!('level'in cur)||!('strike'in cur||'none'in cur))return;try
  $('since').hidden=false;$('since').replaceChildren(el('strong',{textContent:`Dalla tua ultima visita (${ora(base.seen)})`}),r.length?el('ul',{},...r.map(t=>el('li',{textContent:t}))):el('p',{textContent:'Probabilità, avviso di viaggio e divieti di volo non sono cambiati.',style:'margin:4px 0 0'}))}
 function brief(l){const q=l.filter(o=>o.k!='clash');$('brief').hidden=!q.length;$('brief').replaceChildren(...q.map(o=>el('span',{},el('b',{textContent:pc(o.p)}),`${o.k=='strike'?'attacco':'invasione'} entro il ${new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'America/New_York'})}`)));
  document.title=q.length?`${pc(q[0].p)} ${q[0].k=='strike'?'attacco':'invasione'}, Cuba`:'Cuba, stato di allerta'}
-let hist=SNAPSHOT.history,last=[],yes=[],sg=null;
+let mem={},hist=SNAPSHOT.history,last=[],yes=[],sg=null;
 const pc=p=>p<.01?'<1%':p>.99?'>99%':Math.round(p*100)+'%';
 // Allarme: sostituisce la frase d'apertura. Soglie: +10 punti in 24 ore, oppure almeno 50%.
 const JUMP=.1,HIGH=.5,NAME={strike:'un attacco',invade:'un\'invasione',clash:'uno scontro armato'};
@@ -208,15 +262,44 @@ function alarm(){const r=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda 
  const a=sg?.advisory,f=sg?.flights;
  if(a?.departure)r.push('L\'avviso di viaggio americano parla di partenza del personale da Cuba.');else if(a?.level>2)r.push(`Il governo americano ha portato l'avviso su Cuba al livello ${a.level} su 4.`);
  if(f?.list.some(x=>x.cuba))r.push('Un divieto di volo della FAA nomina Cuba o lo stretto della Florida.');
- const on=r.length>0,key=r.join();$('top').hidden=on;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;
+ for(const[k,n]of[['uk','Londra'],['canada','Ottawa']])if(sg?.[k]?.level>2)r.push(`${n} sconsiglia ormai qualsiasi viaggio a Cuba.`);if(sg?.fleet?.near.length)r.push('Una portaerei o una grande nave da sbarco americana è segnalata vicino a Cuba.');
+ board();const on=r.length>0,key=r.join();$('top').hidden=on;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;
  $('alarm').replaceChildren(...on?[el('strong',{textContent:'La situazione sta cambiando: guarda le notizie'}),el('ul',{},...r.map(t=>el('li',{textContent:t}))),'Il 26 dicembre non risultava alcuna invasione né un attacco, ma quel testo può essere superato. ',el('a',{href:'#notizie',textContent:'Vai alle ultime notizie'})]:[])}
+// Il quadro: 0 nessun segnale, 1 da seguire, 2 allarme, null dato mancante. Le righe con H sono scritte a mano.
+const H=' (al 26 dicembre)',PL={'In Japan':'in Giappone','In the Arabian Sea':'nel Mar Arabico','In the Mediterranean Sea':'nel Mediterraneo','In the Red Sea':'nel Mar Rosso','In the Caribbean Sea':'nei Caraibi','In the Western Atlantic':'nell\'Atlantico occidentale','In the Atlantic Ocean':'nell\'Atlantico','In the Eastern Pacific':'nel Pacifico orientale','In the South China Sea':'nel Mar Cinese Meridionale','In the Philippine Sea':'nel Mare delle Filippine','In the Indian Ocean':'nell\'Oceano Indiano','In the North Sea':'nel Mare del Nord'},where=p=>PL[p]||(/Thailand/.test(p)?'in Thailandia':'')||p.replace(/^In (the )?/,'');
+const giorno=(d,y)=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'long',...y&&{year:'numeric'},timeZone:'America/New_York'});
+function board(){const{fleet:n,flights:f,route:o,advisory:a,uk,canada:c}=sg||{},no='Dato non disponibile in questo momento.',big=last.filter(x=>x.k!='clash'),top=Math.max(...big.map(x=>x.p));
+ const cv=n?.ships.filter(x=>/^CVN/.test(x.hull))||[],by={};for(const x of cv)(by[where(x.place)]??=[]).push(x);
+ const near=n?.ships.filter(x=>n.near.includes(x.hull))||[],old=n&&Date.now()-n.issued>12*864e5;
+ const R=[['Casa Bianca',1,'Trump dice che deciderà nelle prossime settimane'+H+'.','Un ultimatum con una data, o una notifica formale al Congresso.'],
+ ['Truppe in zona',1,'Centinaia di militari ed esercitazioni vicino a Guantánamo, senza numeri ufficiali'+H+'.','L\'arrivo di migliaia di soldati. Per un\'invasione ne servirebbero almeno 100.000.'],
+ ['Portaerei e navi da sbarco',n?near.length?2:old?null:0:null,n?(near.length?`Vicino a Cuba: ${near.map(x=>'USS '+x.name).join(', ')}.`:`Nessuna segnalata nei Caraibi. Portaerei: ${Object.entries(by).map(([k,v])=>`${v.length} ${k}`).join(', ')||'nessuna in elenco'}.`)+` Bollettino del ${giorno(n.issued)}${old?', ormai vecchio':''}.`:no,'Un gruppo navale con migliaia di Marines che entra nei Caraibi.'],
+ ['Cieli',f?f.list.some(x=>x.cuba)?2:o?.list.length||f.list.some(x=>x.new)?1:0:null,f?(f.list.some(x=>x.cuba)?'Un divieto di volo nomina Cuba.':'Nessun divieto di volo che nomini Cuba.')+(o?.list.length?' La FAA ha in programma rotte obbligate per Miami.':''):no,'Spazio aereo chiuso su Cuba o sullo stretto della Florida.'],
+ ['Personale americano a Cuba',a?a.departure||a.level>2?2:0:null,a?(a.departure?'L\'avviso parla di partenza del personale.':`Nessun ordine di partenza. Avviso di viaggio al livello ${a.level} su 4.`):no,'L\'ordine di lasciare L\'Avana.'],
+ ['Avvisi di altri Paesi',uk||c?Math.max(uk?.level??0,c?.level??0)>2?2:Math.max(uk?.level??0,c?.level??0)>1?1:0:null,uk||c?[uk&&`Regno Unito: ${ADV[uk.level]}.`,c&&`Canada: ${ADV[c.level]}.`].filter(Boolean).join(' ')+(Math.max(uk?.level??0,c?.level??0)!=2?'':' Il motivo sono soprattutto le carenze di cibo, carburante e luce.'):no,'L\'invito a non partire affatto, o ad andarsene subito.'],
+ ['Diplomazia',1,'Trump dice che i contatti continuano, ma Colombia e Trinidad e Tobago hanno preso le distanze da Cuba'+H+'.','Fine dichiarata dei contatti, altre ambasciate svuotate.'],
+ ['Chi scommette',big.length?top>=HIGH||last.some(x=>x.day>=JUMP-1e-9)?2:top>=.1?1:0:null,big.length?big.map(x=>`${x.k=='strike'?'Attacco':'Invasione'} al ${pc(x.p)}`).join(', ')+` entro il ${giorno(big[0].end)}.`:no,'Una probabilità sopra il 50%, o un salto di 10 punti in un giorno.']];
+ const T=['Nessun segnale','Da seguire','Allarme'],k=i=>R.filter(x=>x[1]===i).length,m=k(null);
+ $('count').textContent=`${k(2)?`In allarme: ${k(2)}`:'Nessuno in allarme'}. Da seguire: ${k(1)}. Nessun segnale: ${k(0)}.${m?` Senza dati: ${m}.`:''}`;
+ $('board').replaceChildren(el('div',{className:'q head'},...['Indicatore','Stato','Adesso','Sarebbe peggio con'].map(t=>el('span',{textContent:t}))),...R.map(([h,i,x,w])=>el('div',{className:'q'},el('h3',{textContent:h}),el('span',{className:'tag t'+(i??'x'),textContent:i==null?'Senza dati':T[i]}),el('p',{textContent:x}),el('p',{className:'w',textContent:w}))))}
+const ADV=['nessun avviso particolare','attenzione, o solo alcune zone sconsigliate','solo viaggi essenziali','nessun viaggio'];
 const TYPE={VIP:'visita di autorità',SECURITY:'sicurezza',HAZARDS:'pericolo',SPECIAL:'speciale','UAS PUBLIC GATHERING':'droni, evento pubblico'};
-async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/6e4));cur.level=sg.advisory?.level??null;if(sg.flights)cur.tfr=sg.flights.list.map(x=>x.id);visit();const{advisory:a,flights:f,aircraft:c}=sg,box=(h,b,hot,...k)=>el('div',{className:hot?'hot':''},el('h3',{textContent:h}),el('b',{textContent:b}),...k),when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n})),miss=h=>box(h,'Non disponibile',false,'La fonte non ha ancora risposto.');
+async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/6e4));cur.level=sg.advisory?.level??null;if(sg.flights)cur.tfr=sg.flights.list.map(x=>x.id);visit();const{advisory:a,flights:f,aircraft:c,fleet:n,route:o,uk,canada:ca,official:of}=sg,box=(h,b,hot,...k)=>el('div',{className:hot?'hot':''},el('h3',{textContent:h}),el('b',{textContent:b}),...k),when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n})),miss=h=>box(h,'Non disponibile',false,'La fonte non ha ancora risposto.');
  $('auto').replaceChildren(
  a?box('Avviso di viaggio americano',`Livello ${a.level} su 4`,a.level>2||a.departure,a.departure?'L\'avviso parla di partenza del personale: leggilo subito.':`Nessun ordine di partenza al personale. Avviso datato ${new Date(a.updated).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'})}.`,when(a,'Dipartimento di Stato','https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/cuba-travel-advisory.html')):miss('Avviso di viaggio americano'),
  f?box('Divieti di volo in Florida e Porto Rico',f.list.some(x=>x.cuba)?'Uno nomina Cuba':f.list.some(x=>x.new)?`${f.list.filter(x=>x.new).length} negli ultimi 7 giorni`:'Nessuno insolito',f.list.some(x=>x.cuba||x.new),`${f.list.length} attivi in tutto. La lista della FAA può essere incompleta.`,el('ul',{},...f.list.slice(0,6).map(x=>el('li',{textContent:`${x.place.replace(/,\s*(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,.*/i,'')} (${TYPE[x.type]||x.type.toLowerCase()}, dal ${new Date(x.made).toLocaleDateString('it-IT',{day:'numeric',month:'short'})})`}))),when(f,'FAA','https://tfr.faa.gov/')):miss('Divieti di volo in Florida e Porto Rico'),
- c?box('Aerei militari visibili',String(c.n),c.usual!=null&&c.n>c.peak&&c.n>=c.usual+5,c.usual==null?'Tra Cuba e il sud della Florida. Raccolgo dati da poco: tra un giorno o due potrò dire se è un numero normale.':`Tra Cuba e il sud della Florida. Di solito ${Math.round(c.usual)}, massimo recente ${c.peak}.`,' Conta solo chi trasmette la posizione, Guardia Costiera compresa.',c.list.length?el('ul',{},...c.list.slice(0,6).map(x=>el('li',{textContent:`${x.name}${x.type?', '+x.type:''}`}))):'',when(c,'adsb.lol','https://adsb.lol/')):miss('Aerei militari visibili'));
+ c?box('Aerei militari visibili',String(c.n),c.usual!=null&&c.n>c.peak&&c.n>=c.usual+5,c.usual==null?'Tra Cuba e il sud della Florida. Raccolgo dati da poco: tra un giorno o due potrò dire se è un numero normale.':`Tra Cuba e il sud della Florida. Di solito ${Math.round(c.usual)}, massimo recente ${c.peak}.`,' Conta solo chi trasmette la posizione, Guardia Costiera compresa.',c.list.length?el('ul',{},...c.list.slice(0,6).map(x=>el('li',{textContent:`${x.name}${x.type?', '+x.type:''}`}))):'',when(c,'adsb.lol','https://adsb.lol/')):miss('Aerei militari visibili'),
+ n?box('Portaerei e navi da sbarco',n.near.length?`${n.near.length} vicino a Cuba`:'Nessuna nei Caraibi',n.near.length>0,`Dal bollettino del ${giorno(n.issued)}. Elenca solo le unità più grandi, non tutte le navi.`,el('ul',{},...n.ships.map(x=>el('li',{textContent:`USS ${x.name} (${/^CVN/.test(x.hull)?'portaerei':'nave da sbarco'}), ${where(x.place)}`}))),when(n,'USNI News',n.url)):miss('Portaerei e navi da sbarco'),
+ o?box('Rotte obbligate per Miami',o.list.length?'In programma':'Nessuna',false,o.list.length?'Il piano operativo della FAA prevede la rotta usata in questi giorni per "operazioni speciali". Non cita Cuba. Gli orari sono UTC, un\'ora in meno dell\'Italia d\'inverno.':'La rotta usata per "operazioni speciali" non è più nel piano operativo della FAA.',o.list.length?el('ul',{},...o.list.map(x=>el('li',{textContent:`${x.name.replace(/_/g,' ')}, ${x.when.replace(/^AFTER/i,'dopo le').replace(/^UNTIL/i,'fino alle').replace(/(\d\d)(\d\d)$/,'$1:$2')}`}))):'',when(o,'FAA','https://nasstatus.faa.gov/')):miss('Rotte obbligate per Miami'),
+ uk||ca?box('Avvisi di Regno Unito e Canada',Math.max(uk?.level??0,ca?.level??0)>2?'Nessun viaggio':Math.max(uk?.level??0,ca?.level??0)>1?'Solo viaggi essenziali':'Nessun divieto',Math.max(uk?.level??0,ca?.level??0)>2,Math.max(uk?.level??0,ca?.level??0)>2?'Leggili subito: sono peggiorati rispetto al 26 dicembre.':Math.max(uk?.level??0,ca?.level??0)<2?'Meno severi rispetto al 26 dicembre.':'Riguardano soprattutto carburante, luce, acqua e cibo che mancano.',el('ul',{},...[['Regno Unito',uk],['Canada',ca]].filter(x=>x[1]).map(([h,x])=>el('li',{textContent:`${h}: ${ADV[x.level]}, avviso del ${giorno(x.updated,1)}`}))),when(uk||ca,'Governo britannico','https://www.gov.uk/foreign-travel-advice/cuba'),el('small',{},el('a',{href:'https://travel.gc.ca/destinations/cuba',textContent:'Governo canadese'}))):miss('Avvisi di Regno Unito e Canada'),
+ of?box('Comunicati ufficiali su Cuba',String(of.list.length),false,`Negli ultimi 30 giorni, da: ${of.read.join(', ')}.${of.missing.length?` Non hanno risposto: ${of.missing.join(', ')}.`:''} I titoli sono in inglese.`,el('ul',{},...of.list.slice(0,5).map(x=>el('li',{},el('a',{href:/^https:/.test(x.u)?x.u:'#',textContent:x.t}),` (${x.d}, ${giorno(x.s)})`))),el('small',{textContent:`Letto il ${ora(of.at)}.`})):miss('Comunicati ufficiali su Cuba'));sources();
  $('autoState').textContent=''}catch{$('autoState').textContent=sg?'Connessione persa: i controlli mostrati sono gli ultimi ricevuti.':'I controlli automatici non sono disponibili in questo momento.'}alarm()}
+// Manifold: domande scelte a mano. Quelle chiuse o risolte spariscono da sole.
+const MA=[['will-the-united-states-conduct-a-mi','Un attacco militare a Cuba'],['military-conflict-between-the-us-an-cU6unR5LPs','Un conflitto tra Stati Uniti e Cuba'],['what-will-be-the-highest-level-of-u','Fin dove arriveranno gli Stati Uniti']],MT={'No armed force':'Nessun uso della forza','Armed force, but no troops enter Cuba':'Forza, ma senza truppe a Cuba','U.S. troops enter Cuba':'Truppe americane a Cuba'};let maniAt=0;
+async function mani(){const l=(await Promise.allSettled(MA.map(([k])=>get('https://api.manifold.markets/v0/slug/'+k)))).map((x,i)=>[MA[i][1],x.value]);if(!l.some(x=>x[1])){if(!maniAt)$('mani').textContent='Manifold non risponde in questo momento.';return sources()}
+ maniAt=Date.now();const open=l.filter(([,m])=>m&&!m.isResolved&&m.closeTime>Date.now());
+ $('mani').replaceChildren(...open.length?open.map(([t,m])=>{const end=giorno(m.closeTime-36e5,1),q=m.answers?m.answers.map(a=>[MT[a.text]||a.text,a.probability]):[[`Entro il ${end}`,m.probability]];
+  return el('div',{},el('h3',{textContent:t}),...q.map(([a,p])=>{const i=el('i');i.style.width=p*100+'%';return el('div',{className:'r'},a,el('u',{},i),el('b',{textContent:pc(p)}))}),el('small',{},`${m.answers?`Entro il ${end}. `:''}${m.uniqueBettorCount} partecipanti. `,el('a',{href:m.url,textContent:'Regole della domanda'})))}):[el('p',{textContent:'Le domande seguite su Manifold sono chiuse.'})]);sources()}
 // Un mercato chiuso con un Sì sparisce dalla ricerca: va cercato per nome
 async function resolved(l){const out=[];for(const o of SNAPSHOT.markets)if(!l.some(q=>q.k==o.k))try{const re=KIND.find(q=>q[0]==o.k)[1],e=await get('https://gamma-api.polymarket.com/events?slug='+encodeURIComponent(o.slug));if(e.some(q=>q.markets.some(m=>re.test(m.question)&&m.closed&&+JSON.parse(m.outcomePrices||'[0]')[0]>.99)))out.push(o.k)}catch{if(yes.includes(o.k))out.push(o.k)}yes=out;alarm()}
 function odds(l){$('odds').replaceChildren(...l.map(o=>{const fine=new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'}),g=Math.round((o.day||0)*100);
@@ -232,24 +315,30 @@ function draw(){const v=$('chart'),w=v.clientWidth,h=270,L=40,R=52,T=14,B=28;v.r
   v.append(s('path',{d:'M'+d.map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round'}),s('text',{x:w-R+8,y:ty,style:`fill:${c};font-weight:700;font-size:15px`},pc(e[1])))}}
 async function history(l){for(const o of l.filter(o=>o.k!='clash'))try{const d=await get(`https://data-api.polymarket.com/v2/prices-history?token_id=${o.token}&interval=1m&bucket_seconds=10800&limit=1000`);const q=d.data.map(q=>[+q.timestamp,+q.price]).filter(q=>q.every(isFinite));if(q.length>1)hist={...hist,[o.k]:q}}catch{}draw()}
 async function markets(h){try{const d=await get('https://gamma-api.polymarket.com/public-search?q=cuba&limit_per_type=50&events_status=active'),l=parse(d);long(d);brief(l);for(const o of l)cur[o.k]=o.p;if(!l.length)cur.none=1;visit();
-  last=l;alarm();resolved(l);
+  last=l;polyAt=Date.now();alarm();sources();resolved(l);
   if(l.length){odds(l);$('state').textContent=`Prezzi dal vivo, aggiornati alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}.`;if(h)history(l)}
   else{odds([]);$('state').textContent='Nessun mercato aperto su un attacco o un\'invasione: quelli precedenti sono scaduti.'}}
  catch{if(last.length)$('state').textContent='Connessione a Polymarket persa: i prezzi mostrati sono gli ultimi ricevuti.';else{odds(SNAPSHOT.markets);$('long').textContent='Non disponibili: Polymarket non risponde.';$('state').textContent=`Polymarket non risponde (in alcune reti è bloccato). Questi prezzi sono del ${ora(SNAPSHOT.at)}.`}}}
-draw();markets(true);signals();setInterval(()=>document.hidden||signals(),6e5);
+let polyAt=0;
+function sources(){const g=k=>sg?.[k]?.at,N=k=>mem[k]?.at,L=[['Polymarket','https://polymarket.com','Previsioni con denaro vero',polyAt],['Manifold','https://manifold.markets','Previsioni con moneta finta',maniAt],['Dipartimento di Stato USA','https://travel.state.gov','Avviso di viaggio americano',g('advisory')],['Governo britannico','https://www.gov.uk/foreign-travel-advice/cuba','Avviso di viaggio britannico',g('uk')],['Governo canadese','https://travel.gc.ca/destinations/cuba','Avviso di viaggio canadese',g('canada')],['FAA, divieti di volo','https://tfr.faa.gov','Zone chiuse in Florida e Porto Rico',g('flights')],['FAA, piano operativo','https://nasstatus.faa.gov','Rotte obbligate per Miami',g('route')],['adsb.lol','https://adsb.lol','Aerei militari che trasmettono la posizione',g('aircraft')],['USNI News','https://news.usni.org/category/fleet-tracker','Posizione delle grandi navi americane',g('fleet')],
+ ...['Casa Bianca|https://www.whitehouse.gov/news/','Pentagono|https://www.war.gov/News/','ONU|https://news.un.org/en/news/region/americas','Gazzetta federale|https://www.federalregister.gov/documents/search?conditions%5Bterm%5D=cuba'].map(x=>{const[a,b]=x.split('|');return[a,b,'Comunicati che parlano di Cuba',sg?.official?.read.includes(a)&&g('official')]}),
+ ['Google News','https://news.google.com','Titoli in italiano e in inglese',N('it')||N('en')],['Granma e Cubadebate','https://www.granma.cu','Stampa di Stato cubana',N('gov')],['14ymedio, Diario de Cuba, OnCuba, Havana Times','https://www.14ymedio.com','Stampa cubana indipendente',N('ind')]];
+ $('src').replaceChildren(...L.map(([a,u,b,t])=>el('tr',{},el('td',{},el('a',{href:u,textContent:a})),el('td',{textContent:b}),el('td',{className:t?'':'bad',textContent:t?ora(t):'Non ha risposto'}))))}
+draw();markets(true);signals();mani();setInterval(()=>document.hidden||mani(),6e5);setInterval(()=>document.hidden||signals(),6e5);
 setInterval(()=>document.hidden||markets(),6e4);setInterval(()=>document.hidden||history(last),9e5);
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
 // Notizie: news-it.json e news-en.json vengono da Google News (server.py in locale, GitHub Actions online)
-let lang='it',mem={},stato='';
+let lang='it',stato='';
 // Se il filtro non lascia nulla (o l'elenco in cache è vecchio e non segna le testate) mostra tutti i titoli
 const show=(c,msg)=>{const all=(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)),top=all.filter(n=>n.m),only=$('main').checked&&top.length>0;
- $('news').replaceChildren(...(only?top:all).slice(0,14).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t}),el('small',{},base&&n.s>base.seen?el('span',{className:'new',textContent:'Nuovo. '}):'',`${n.d}, ${ora(n.s)}`))));$('newsState').textContent=($('main').checked&&all.length&&!only?'Nessuna testata principale in questo elenco: li mostro tutti. ':'')+msg;stato=msg};
-async function news(k){lang=k;for(const j of['it','en'])$('t-'+j).setAttribute('aria-pressed',j==k);
+ $('news').replaceChildren(...(only?top:all).slice(0,14).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t,lang:{it:'it',en:'en'}[lang]||'es'}),el('small',{},base&&n.s>base.seen?el('span',{className:'new',textContent:'Nuovo. '}):'',`${n.d}, ${ora(n.s)}`))));$('newsState').textContent=($('main').checked&&all.length&&!only?'Nessuna testata principale in questo elenco: li mostro tutti. ':'')+msg;stato=msg};
+const KS=['it','en','gov','ind'];
+async function news(k){lang=k;$('mainL').hidden=k.length>2;for(const j of KS)$('t-'+j).setAttribute('aria-pressed',j==k);
  show(mem[k],'Cerco le ultime notizie…');
- try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/6e4)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.`:'Nessun titolo negli ultimi tre giorni.')}
+ try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/6e4)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.${mem[k].missing?.length?` Non hanno risposto: ${mem[k].missing.join(', ')}.`:''}${k=='gov'||k=='ind'?' Titoli quasi tutti in spagnolo, scelti in automatico con parole chiave.':''}`:'Nessun titolo negli ultimi tre giorni.')}
  catch{if(lang==k)show(mem[k],mem[k]?`Connessione persa: titoli del ${ora(mem[k].at)}.`:'Le notizie non sono disponibili in questo momento. Riprova tra qualche minuto.')}}
 $('main').onchange=()=>show(mem[lang],stato);
-$('t-it').onclick=()=>news('it');$('t-en').onclick=()=>news('en');news('it');
+for(const j of KS)$('t-'+j).onclick=()=>news(j);news('it').then(async()=>{for(const j of KS.slice(1))try{mem[j]??=await get(`news-${j}.json?t=${Math.floor(Date.now()/6e4)}`)}catch{}sources()});
 setInterval(()=>document.hidden||news(lang),9e5);
 }</script></body></html>

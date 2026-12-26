@@ -1,8 +1,9 @@
 """Serve il sito e i titoli di Google News (che il browser non può leggere da solo). Uso: python server.py
 Oppure: python server.py --build CARTELLA [URL del sito pubblicato]  prepara i file per l'hosting"""
-import json, shutil, sys, time, threading, urllib.parse, urllib.request, webbrowser
+import json, re, shutil, sys, time, threading, urllib.parse, urllib.request, webbrowser
 import urllib.error
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from email.utils import parsedate_to_datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -12,6 +13,15 @@ import controlli
 PORT = 8711
 FEEDS = {"it": ("cuba (invasione OR militare OR \"stati uniti\") when:3d", "hl=it&gl=IT&ceid=IT:it"),
          "en": ("cuba (invasion OR \"military action\" OR warship) when:3d", "hl=en-US&gl=US&ceid=US:en")}
+# Giornali cubani: dello Stato e indipendenti (molti di questi sono fatti in esilio o critici verso il governo)
+CUBAN = {"gov": {"Granma": "https://www.granma.cu/feed", "Cubadebate": "http://www.cubadebate.cu/feed/"},
+         "ind": {"14ymedio": "https://www.14ymedio.com/rss/", "Diario de Cuba": "https://diariodecuba.com/rss.xml",
+                 "OnCuba News": "https://oncubanews.com/feed/", "Havana Times": "https://havanatimes.org/feed/"}}
+TOPIC = re.compile(r"\bEE\.? ?UU|\bEEUU|Estados Unidos|estadounidense|Washington|Trump|Rubio|Pent[áa]gono|Casa Blanca|militar|invasi|agresi|amenaza|guerra|marines|Guant[áa]namo|bloqueo|D[íi]az-Canel"
+                   r"|\bUS\b|U\.S\.|United States|military|invasion|threat|\bwar\b", re.I)
+# Gli indipendenti scrivono anche di altri Paesi: il titolo deve riguardare Cuba
+HERE = re.compile(r"cuba|Habana|Havana|D[íi]az-Canel|Castro|castrismo|Guant|bloqueo|Miami|Florida", re.I)
+KEYS = [*FEEDS, *CUBAN]
 # Testate principali: scelta fatta a mano, modificabile. Il confronto ignora le maiuscole.
 MAIN = {x.casefold() for x in """ANSA|Agenzia ANSA|ANSA.it|RaiNews|Rai News|la Repubblica|Corriere della Sera|Corriere.it|Il Sole 24 ORE|Sky TG24|La Stampa|Il Post
 Adnkronos|AGI|Avvenire|Avvenire.it|Il Messaggero|Tgcom24|TGLA7|TG La7|Internazionale|RSI|Euronews|Quotidiano Nazionale|Il Fatto Quotidiano|Il Giornale|Domani|Il Foglio|Open|Open Online
@@ -19,11 +29,35 @@ Reuters|AP News|Associated Press|BBC|BBC News|CNN|The New York Times|The Washing
 The Guardian|Politico|Axios|Bloomberg|Bloomberg.com|Financial Times|The Hill|USA Today|Miami Herald|DW|DW.com|France 24|The Independent|Time Magazine|Fox News|USNI News|Military Times""".replace("\n", "|").split("|")}
 cache, lock = {}, threading.Lock()
 
+def cuban(kind):
+    def one(q):
+        try:
+            return [dict(t=x["t"], u=x["u"], d=q[0], m=True, s=x["s"]) for x in controlli.rss(q[1])]
+        except Exception as e:
+            print(q[0], "non disponibile:", repr(e), file=sys.stderr)
+    with ThreadPoolExecutor() as p:
+        got = list(p.map(one, CUBAN[kind].items()))
+    if not any(got):
+        raise OSError("nessun giornale raggiungibile")
+    limit, seen, out = (time.time() - 3 * 86400) * 1000, set(), []
+    for x in sorted((x for g in got for x in g or []), key=lambda x: -x["s"]):
+        if x["s"] > limit and TOPIC.search(x["t"]) and (kind == "gov" or HERE.search(x["t"])) and x["u"] not in seen:
+            seen.add(x["u"])
+            out.append(x)
+    return dict(at=int(time.time() * 1000), a=out[:40], missing=[n for n, g in zip(CUBAN[kind], got) if not g])
+
 def news(lang):
     with lock:
         old = cache.get(lang)
         if old and time.time() - old["at"] / 1000 < 600:
             return old
+        if lang in CUBAN:
+            try:
+                cache[lang] = cuban(lang)
+            except Exception:
+                if not old:
+                    raise
+            return cache[lang]
         q, loc = FEEDS[lang]
         url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&" + loc
         try:
@@ -53,7 +87,7 @@ def signals():
 class H(SimpleHTTPRequestHandler):
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
-        lang = {f"/news-{k}.json": k for k in FEEDS}.get(u.path)
+        lang = {f"/news-{k}.json": k for k in KEYS}.get(u.path)
         if not lang and u.path != "/signals.json":
             return super().do_GET()
         try:
@@ -84,15 +118,20 @@ def build(out, live=None):
     s = controlli.collect(prev)
     (out / "signals.json").write_text(json.dumps(s), encoding="utf-8")
     print("controlli:", {k: v and v["at"] for k, v in s.items()})
-    for k in FEEDS:
+    for k in KEYS:
         try:
             body = news(k)
         except Exception:
             if not live:
                 raise
             # Google News non risponde: tiene i titoli già pubblicati, con la loro ora
-            with urllib.request.urlopen(f"{live}/news-{k}.json", timeout=12) as r:
-                body = json.load(r)
+            try:
+                with urllib.request.urlopen(f"{live}/news-{k}.json", timeout=12) as r:
+                    body = json.load(r)
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                continue  # elenco nuovo, mai pubblicato: la pagina dirà che non è disponibile
         (out / f"news-{k}.json").write_text(json.dumps(body), encoding="utf-8")
         print(k, len(body["a"]), "titoli")
 
