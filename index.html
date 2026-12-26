@@ -21,6 +21,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #ff9a9a;outline-offset:3p
 .hero p{margin-top:18px;max-width:56ch}
 .hero .when{font-size:14px;color:#cfe9ec}
 #alarm{background:#fff;color:#10262b;padding:18px;max-width:60ch}#alarm strong{display:block;font-size:22px;line-height:1.2;color:#b01522}#alarm ul{margin:10px 0;padding-left:20px}
+#brief{display:flex;flex-wrap:wrap;gap:8px 30px;font-size:15px}#brief b{display:block;font-size:40px;line-height:1.05;font-weight:800;font-stretch:80%}
+#since{margin-top:18px;border-top:1px solid #5d98a2;padding-top:12px;max-width:60ch}#since ul{margin:4px 0 0;padding-left:20px}
 #old{background:#fff;color:#8a0f1c;padding:12px 14px;font-weight:600}
 .map{width:100%;height:auto;display:block;background:var(--deep)}
 .map text{font:600 15px Archivo,sans-serif;fill:#fff}
@@ -38,6 +40,9 @@ svg.ch{display:block;width:100%;height:270px}
 .auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:36px}
 .auto b{display:block;font-size:34px;line-height:1.1;font-weight:800;font-stretch:85%;margin:6px 0 10px}.auto .hot b{color:var(--red)}
 .auto ul{margin:10px 0;padding-left:18px;font-size:15px}.auto small{display:block;margin-top:10px;font-size:14px;color:var(--soft)}
+.long{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:30px 44px}
+.long h3{margin-bottom:6px}.long .r{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:12px;align-items:center;padding:5px 0;font-size:15px}.long .r u{display:block;height:12px;background:var(--line);text-decoration:none}.long .r i{display:block;height:100%;background:var(--blue)}.long .r b{text-align:right;font-variant-numeric:tabular-nums}.long small{font-size:14px;color:var(--soft)}
+label{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--blue)}.new{color:var(--red);font-weight:700}
 .sig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
 .sig h3{font-size:21px;padding-bottom:10px;border-bottom:3px solid currentColor}
 .sig .hot h3{color:var(--red)}
@@ -49,7 +54,7 @@ svg.ch{display:block;width:100%;height:270px}
 .next .lead{color:#cfe9ec}
 .next ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:26px 36px}
 .next li strong{display:block;font-size:19px;line-height:1.3;margin-bottom:4px}
-.tabs{display:flex;gap:10px;margin-bottom:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
 button{font:600 16px Archivo,sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
 button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 #news{list-style:none;padding:0;margin:0 0 14px;columns:2;column-gap:44px}
@@ -64,6 +69,8 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <h1>Gli Stati Uniti stanno per invadere Cuba?</h1>
 <p id="top"><strong>Al 26 dicembre non risulta alcuna invasione né un attacco. Il rischio però è reale:</strong> Trump ha detto che deciderà nelle prossime settimane se serve un'azione militare, e ci sono forze americane vicino all'isola.</p>
 <div id="alarm" role="alert" hidden style="margin-top:18px"></div>
+<p id="brief" hidden></p>
+<div id="since" hidden></div>
 <p class="when">Testi e segnali ricavati da articoli di stampa del 22-26 dicembre 2026. Mercati, controlli e notizie si aggiornano da soli.</p>
 <p id="old" hidden></p>
 </div>
@@ -78,7 +85,13 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <div class="odds" id="odds"></div>
 <div class="key"><span style="--c:var(--red)">Attacco aereo, missili o droni</span><span style="--c:var(--blue)">Invasione di terra</span></div>
 <svg class="ch" id="chart" role="img" aria-label="Andamento delle probabilità negli ultimi 30 giorni"></svg>
-<p class="note">Ultimi 30 giorni. Questi mercati scadono il 31 dicembre 2026: un valore basso dice "non entro quella data", non "mai".</p>
+<p class="note">Ultimi 30 giorni. Un valore basso dice "non entro la scadenza", non "mai".</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in">
+<h2>E nei prossimi mesi?</h2>
+<p class="lead">Altre domande aperte su Polymarket, con scadenze più lontane. Dove è scritto "pochi scambi" bastano poche scommesse a spostare il numero: prendilo con cautela.</p>
+<div class="long" id="long"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">
@@ -107,8 +120,8 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 
 <section class="band" id="notizie"><div class="in">
 <h2>Ultime notizie</h2>
-<p class="lead">Titoli presi in automatico da Google News, i più recenti prima. Nessuno li controlla: possono includere siti poco affidabili.</p>
-<div class="tabs"><button id="t-it" aria-pressed="true">In italiano</button><button id="t-en" aria-pressed="false">In inglese</button></div>
+<p class="lead">Titoli degli ultimi tre giorni presi in automatico da Google News, i più recenti prima. Le "testate principali" sono una scelta fatta da chi ha creato il sito, non un bollino di verità.</p>
+<div class="tabs"><button id="t-it" aria-pressed="true">In italiano</button><button id="t-en" aria-pressed="false">In inglese</button><label><input type="checkbox" id="main" checked>Solo testate principali</label></div>
 <ul id="news"></ul>
 <p class="note" id="newsState" role="status"></p>
 </div></section>
@@ -169,6 +182,23 @@ $('sig').append(...SIG.map(([h,c,l])=>el('div',{className:c},el('h3',{textConten
 const KIND=[['strike',/^US strike on Cuba/i,'Attacco aereo, missili o droni'],['invade',/invade Cuba/i,'Invasione di terra'],['clash',/Cuba military clash/i,'Scontro armato tra le due forze']];
 const parse=d=>{const out=[];for(const[k,re,t]of KIND){const c=(d.events||[]).flatMap(e=>(e.markets||[]).map(m=>({m,slug:e.slug}))).filter(({m})=>re.test(m.question||'')&&!m.closed&&Date.parse(m.endDate)>Date.now()).sort((a,b)=>Date.parse(a.m.endDate)-Date.parse(b.m.endDate));
  if(c.length){const{m,slug}=c[0];try{const p=+JSON.parse(m.outcomePrices)[0];if(p>=0&&p<=1)out.push({k,t,p,end:m.endDate,day:m.oneDayPriceChange,slug,token:JSON.parse(m.clobTokenIds)[0]})}catch{}}}return out};
+// Mercati con scadenza ad almeno una settimana
+const LONG=[[KIND[0][1],'Attacco aereo, missili o droni'],[KIND[1][1],'Invasione di terra'],[/^Cuban regime falls/i,'Caduta del governo cubano'],[/^Cuba leader Miguel D.az-Canel in US custody/i,'Díaz-Canel in mano agli Stati Uniti'],[/^US x Cuba diplomatic meeting/i,'Incontro diplomatico tra i due Paesi'],[/^US x Cuba economic deal/i,'Accordo economico tra i due Paesi']];
+function long(d){const all=(d.events||[]).flatMap(e=>(e.markets||[]).map(m=>({m,slug:e.slug})));
+ const g=LONG.map(([re,t])=>[t,all.filter(({m})=>re.test(m.question||'')&&!m.closed&&m.outcomePrices&&Date.parse(m.endDate)>Date.now()+7*864e5).sort((a,b)=>Date.parse(a.m.endDate)-Date.parse(b.m.endDate)).slice(0,3)]).filter(q=>q[1].length);
+ $('long').replaceChildren(...g.length?g.map(([t,l])=>el('div',{},el('h3',{textContent:t}),...l.map(({m})=>{const p=+JSON.parse(m.outcomePrices)[0],i=el('i');i.style.width=p*100+'%';return el('div',{className:'r'},'Entro '+new Date(m.endDate).toLocaleDateString('it-IT',{month:'long',year:'numeric',timeZone:'America/New_York'}),el('u',{},i),el('b',{textContent:pc(p)}))}),el('small',{},l.some(({m})=>+m.volume<1e4)?'Pochi scambi. ':'',el('a',{href:'https://polymarket.com/event/'+encodeURIComponent(l[0].slug),textContent:'Regole del mercato'})))):[el('p',{textContent:'Nessuna domanda aperta con scadenza lontana.'})])}
+
+// Riepilogo e novità dall'ultima visita (salvata solo in questo browser; una nuova visita conta dopo 30 minuti)
+const V='cuba-visita';let was=null,cur={};try{was=JSON.parse(localStorage.getItem(V))}catch{}
+const base=was&&Date.now()-was.seen<18e5?was.prev:was&&{...was,prev:null};
+function visit(){if(!('level'in cur)||!('strike'in cur||'none'in cur))return;try{localStorage.setItem(V,JSON.stringify({...cur,seen:Date.now(),prev:base}))}catch{}
+ if(!base)return;const r=[];
+ for(const[k,t]of[['strike','Attacco'],['invade','Invasione']])if(base[k]!=null&&cur[k]!=null){const a=Math.round(base[k]*100),b=Math.round(cur[k]*100);if(a!=b)r.push(`${t}: dal ${pc(base[k])} al ${pc(cur[k])}.`)}
+ if(base.level&&cur.level&&base.level!=cur.level)r.push(`Avviso di viaggio americano: dal livello ${base.level} al ${cur.level}.`);
+ const f=(cur.tfr||[]).filter(x=>!(base.tfr||[]).includes(x)).length;if(base.tfr&&f)r.push(f==1?'Un nuovo divieto di volo in Florida o Porto Rico.':`${f} nuovi divieti di volo in Florida o Porto Rico.`);
+ $('since').hidden=false;$('since').replaceChildren(el('strong',{textContent:`Dalla tua ultima visita (${ora(base.seen)})`}),r.length?el('ul',{},...r.map(t=>el('li',{textContent:t}))):el('p',{textContent:'Probabilità, avviso di viaggio e divieti di volo non sono cambiati.',style:'margin:4px 0 0'}))}
+function brief(l){const q=l.filter(o=>o.k!='clash');$('brief').hidden=!q.length;$('brief').replaceChildren(...q.map(o=>el('span',{},el('b',{textContent:pc(o.p)}),`${o.k=='strike'?'attacco':'invasione'} entro il ${new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'America/New_York'})}`)));
+ document.title=q.length?`${pc(q[0].p)} ${q[0].k=='strike'?'attacco':'invasione'}, Cuba`:'Cuba, stato di allerta'}
 let hist=SNAPSHOT.history,last=[],yes=[],sg=null;
 const pc=p=>p<.01?'<1%':p>.99?'>99%':Math.round(p*100)+'%';
 // Allarme: sostituisce la frase d'apertura. Soglie: +10 punti in 24 ore, oppure almeno 50%.
@@ -181,14 +211,14 @@ function alarm(){const r=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda 
  const on=r.length>0,key=r.join();$('top').hidden=on;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;
  $('alarm').replaceChildren(...on?[el('strong',{textContent:'La situazione sta cambiando: guarda le notizie'}),el('ul',{},...r.map(t=>el('li',{textContent:t}))),'Il 26 dicembre non risultava alcuna invasione né un attacco, ma quel testo può essere superato. ',el('a',{href:'#notizie',textContent:'Vai alle ultime notizie'})]:[])}
 const TYPE={VIP:'visita di autorità',SECURITY:'sicurezza',HAZARDS:'pericolo',SPECIAL:'speciale','UAS PUBLIC GATHERING':'droni, evento pubblico'};
-async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/3e5));const{advisory:a,flights:f,aircraft:c}=sg,box=(h,b,hot,...k)=>el('div',{className:hot?'hot':''},el('h3',{textContent:h}),el('b',{textContent:b}),...k),when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n})),miss=h=>box(h,'Non disponibile',false,'La fonte non ha ancora risposto.');
+async function signals(){try{sg=await get('signals.json?t='+Math.floor(Date.now()/3e5));cur.level=sg.advisory?.level??null;if(sg.flights)cur.tfr=sg.flights.list.map(x=>x.id);visit();const{advisory:a,flights:f,aircraft:c}=sg,box=(h,b,hot,...k)=>el('div',{className:hot?'hot':''},el('h3',{textContent:h}),el('b',{textContent:b}),...k),when=(x,n,u)=>el('small',{},`Letto il ${ora(x.at)}${Date.now()-x.at>108e5?' (la fonte non risponde da allora)':''}. `,el('a',{href:u,textContent:n})),miss=h=>box(h,'Non disponibile',false,'La fonte non ha ancora risposto.');
  $('auto').replaceChildren(
  a?box('Avviso di viaggio americano',`Livello ${a.level} su 4`,a.level>2||a.departure,a.departure?'L\'avviso parla di partenza del personale: leggilo subito.':`Nessun ordine di partenza al personale. Avviso datato ${new Date(a.updated).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'})}.`,when(a,'Dipartimento di Stato','https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/cuba-travel-advisory.html')):miss('Avviso di viaggio americano'),
  f?box('Divieti di volo in Florida e Porto Rico',f.list.some(x=>x.cuba)?'Uno nomina Cuba':f.list.some(x=>x.new)?`${f.list.filter(x=>x.new).length} negli ultimi 7 giorni`:'Nessuno insolito',f.list.some(x=>x.cuba||x.new),`${f.list.length} attivi in tutto. La lista della FAA può essere incompleta.`,el('ul',{},...f.list.slice(0,6).map(x=>el('li',{textContent:`${x.place.replace(/,\s*(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day,.*/i,'')} (${TYPE[x.type]||x.type.toLowerCase()}, dal ${new Date(x.made).toLocaleDateString('it-IT',{day:'numeric',month:'short'})})`}))),when(f,'FAA','https://tfr.faa.gov/')):miss('Divieti di volo in Florida e Porto Rico'),
  c?box('Aerei militari visibili',String(c.n),c.usual!=null&&c.n>c.peak&&c.n>=c.usual+5,c.usual==null?'Tra Cuba e il sud della Florida. Raccolgo dati da poco: tra un giorno o due potrò dire se è un numero normale.':`Tra Cuba e il sud della Florida. Di solito ${Math.round(c.usual)}, massimo recente ${c.peak}.`,' Conta solo chi trasmette la posizione, Guardia Costiera compresa.',c.list.length?el('ul',{},...c.list.slice(0,6).map(x=>el('li',{textContent:`${x.name}${x.type?', '+x.type:''}`}))):'',when(c,'adsb.lol','https://adsb.lol/')):miss('Aerei militari visibili'));
  $('autoState').textContent=''}catch{$('autoState').textContent=sg?'Connessione persa: i controlli mostrati sono gli ultimi ricevuti.':'I controlli automatici non sono disponibili in questo momento.'}alarm()}
 // Un mercato chiuso con un Sì sparisce dalla ricerca: va cercato per nome
-async function resolved(l){const out=[];for(const o of SNAPSHOT.markets)if(!l.some(q=>q.k==o.k))try{const re=KIND.find(q=>q[0]==o.k)[1],e=await get('https://gamma-api.polymarket.com/events?slug='+encodeURIComponent(o.slug));if(e.some(q=>q.markets.some(m=>re.test(m.question)&&m.closed&&+JSON.parse(m.outcomePrices)[0]>.99)))out.push(o.k)}catch{if(yes.includes(o.k))out.push(o.k)}yes=out;alarm()}
+async function resolved(l){const out=[];for(const o of SNAPSHOT.markets)if(!l.some(q=>q.k==o.k))try{const re=KIND.find(q=>q[0]==o.k)[1],e=await get('https://gamma-api.polymarket.com/events?slug='+encodeURIComponent(o.slug));if(e.some(q=>q.markets.some(m=>re.test(m.question)&&m.closed&&+JSON.parse(m.outcomePrices||'[0]')[0]>.99)))out.push(o.k)}catch{if(yes.includes(o.k))out.push(o.k)}yes=out;alarm()}
 function odds(l){$('odds').replaceChildren(...l.map(o=>{const fine=new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric',timeZone:'America/New_York'}),g=Math.round((o.day||0)*100);
  const i=el('i');i.style.width=o.p*100+'%';
  return el('div',{},el('h3',{textContent:o.t}),el('b',{textContent:pc(o.p)}),el('div',{className:'bar'},i),el('small',{},`Entro il ${fine}. ${g?`${g>0?'+':'−'}${Math.abs(g)} punti in 24 ore.`:'Stabile nelle ultime 24 ore.'} `,el('a',{href:'https://polymarket.com/event/'+encodeURIComponent(o.slug),textContent:'Regole del mercato'})))}))}
@@ -201,22 +231,23 @@ function draw(){const v=$('chart'),w=v.clientWidth,h=270,L=40,R=52,T=14,B=28;v.r
  let prev=null;for(const[d,c]of S){const e=d[d.length-1];let ty=y(e[1])+5;if(prev!=null&&Math.abs(ty-prev)<16)ty=prev+(ty>=prev?16:-16);prev=ty;
   v.append(s('path',{d:'M'+d.map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round'}),s('text',{x:w-R+8,y:ty,style:`fill:${c};font-weight:700;font-size:15px`},pc(e[1])))}}
 async function history(l){for(const o of l.filter(o=>o.k!='clash'))try{const d=await get(`https://data-api.polymarket.com/v2/prices-history?token_id=${o.token}&interval=1m&bucket_seconds=10800&limit=1000`);const q=d.data.map(q=>[+q.timestamp,+q.price]).filter(q=>q.every(isFinite));if(q.length>1)hist={...hist,[o.k]:q}}catch{}draw()}
-async function markets(h){try{const l=parse(await get('https://gamma-api.polymarket.com/public-search?q=cuba&limit_per_type=30&events_status=active'));
+async function markets(h){try{const d=await get('https://gamma-api.polymarket.com/public-search?q=cuba&limit_per_type=50&events_status=active'),l=parse(d);long(d);brief(l);for(const o of l)cur[o.k]=o.p;if(!l.length)cur.none=1;visit();
   last=l;alarm();resolved(l);
   if(l.length){odds(l);$('state').textContent=`Prezzi dal vivo, aggiornati alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}.`;if(h)history(l)}
   else{odds([]);$('state').textContent='Nessun mercato aperto su un attacco o un\'invasione: quelli precedenti sono scaduti.'}}
- catch{if(last.length)$('state').textContent='Connessione a Polymarket persa: i prezzi mostrati sono gli ultimi ricevuti.';else{odds(SNAPSHOT.markets);$('state').textContent=`Polymarket non risponde (in alcune reti è bloccato). Questi prezzi sono del ${ora(SNAPSHOT.at)}.`}}}
+ catch{if(last.length)$('state').textContent='Connessione a Polymarket persa: i prezzi mostrati sono gli ultimi ricevuti.';else{odds(SNAPSHOT.markets);$('long').textContent='Non disponibili: Polymarket non risponde.';$('state').textContent=`Polymarket non risponde (in alcune reti è bloccato). Questi prezzi sono del ${ora(SNAPSHOT.at)}.`}}}
 draw();markets(true);signals();setInterval(()=>document.hidden||signals(),6e5);
 setInterval(()=>document.hidden||markets(),6e4);setInterval(()=>document.hidden||history(last),9e5);
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 
 // Notizie: news-it.json e news-en.json vengono da Google News (server.py in locale, GitHub Actions online)
 let lang='it',mem={};
-const show=(c,msg)=>{$('news').replaceChildren(...(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t}),el('small',{textContent:`${n.d}, ${ora(n.s)}`}))));$('newsState').textContent=msg};
+const show=(c,msg)=>{$('news').replaceChildren(...(c?.a||[]).filter(n=>/^https?:\/\//.test(n.u)&&(n.m||!$('main').checked)).slice(0,14).map(n=>el('li',{},el('a',{href:n.u,textContent:n.t}),el('small',{},base&&n.s>base.seen?el('span',{className:'new',textContent:'Nuovo. '}):'',`${n.d}, ${ora(n.s)}`))));if(c&&!$('news').children.length)$('news').append(el('li',{textContent:'Nessun titolo delle testate principali: togli il filtro per vederli tutti.'}));$('newsState').textContent=msg};
 async function news(k){lang=k;for(const j of['it','en'])$('t-'+j).setAttribute('aria-pressed',j==k);
  show(mem[k],'Cerco le ultime notizie…');
  try{mem[k]=await get(`news-${k}.json?t=${Math.floor(Date.now()/3e5)}`);if(lang==k)show(mem[k],mem[k].a.length?`Aggiornate il ${ora(mem[k].at)}.`:'Nessun titolo negli ultimi tre giorni.')}
  catch{if(lang==k)show(mem[k],mem[k]?`Connessione persa: titoli del ${ora(mem[k].at)}.`:'Le notizie non sono disponibili in questo momento. Riprova tra qualche minuto.')}}
+$('main').onchange=()=>show(mem[lang],$('newsState').textContent);
 $('t-it').onclick=()=>news('it');$('t-en').onclick=()=>news('en');news('it');
 setInterval(()=>document.hidden||news(lang),9e5);
 }</script></body></html>

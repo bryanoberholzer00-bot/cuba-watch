@@ -12,6 +12,11 @@ import controlli
 PORT = 8711
 FEEDS = {"it": ("cuba (invasione OR militare OR \"stati uniti\") when:3d", "hl=it&gl=IT&ceid=IT:it"),
          "en": ("cuba (invasion OR \"military action\" OR warship) when:3d", "hl=en-US&gl=US&ceid=US:en")}
+# Testate principali: scelta fatta a mano, modificabile. Il confronto ignora le maiuscole.
+MAIN = {x.casefold() for x in """ANSA|Agenzia ANSA|ANSA.it|RaiNews|Rai News|la Repubblica|Corriere della Sera|Corriere.it|Il Sole 24 ORE|Sky TG24|La Stampa|Il Post
+Adnkronos|AGI|Avvenire|Avvenire.it|Il Messaggero|Tgcom24|TGLA7|TG La7|Internazionale|RSI|Euronews|Quotidiano Nazionale|Il Fatto Quotidiano|Il Giornale|Domani|Il Foglio|Open|Open Online
+Reuters|AP News|Associated Press|BBC|BBC News|CNN|The New York Times|The Washington Post|WSJ|The Wall Street Journal|NBC News|CBS News|ABC News|NPR|PBS|Al Jazeera
+The Guardian|Politico|Axios|Bloomberg|Bloomberg.com|Financial Times|The Hill|USA Today|Miami Herald|DW|DW.com|France 24|The Independent|Time Magazine|Fox News|USNI News|Military Times""".replace("\n", "|").split("|")}
 cache, lock = {}, threading.Lock()
 
 def news(lang):
@@ -28,10 +33,10 @@ def news(lang):
             for i in root.iter("item"):
                 src = i.findtext("source") or ""
                 title = (i.findtext("title") or "").removesuffix(" - " + src)
-                items.append(dict(t=title, u=i.findtext("link") or "", d=src,
+                items.append(dict(t=title, u=i.findtext("link") or "", d=src, m=src.casefold() in MAIN,
                                   s=int(parsedate_to_datetime(i.findtext("pubDate")).timestamp() * 1000)))
             items.sort(key=lambda x: -x["s"])
-            cache[lang] = dict(at=int(time.time() * 1000), a=items[:14])
+            cache[lang] = dict(at=int(time.time() * 1000), a=[x for i, x in enumerate(items) if i < 14 or x["m"]][:40])
         except Exception as e:
             print("Notizie non disponibili:", e, file=sys.stderr)
             if not old:
