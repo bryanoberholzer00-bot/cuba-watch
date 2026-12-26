@@ -38,11 +38,15 @@ def rss(url):
         out.append(dict(t=unescape(i.findtext("title") or "").strip(), u=(i.findtext("link") or "").strip(), s=when, body=body))
     return out
 
+# Formule usate negli avvisi veri quando il personale parte o l'ambasciata chiude (Arabia Saudita, Bielorussia, Niger, Sudan)
+DEPART = re.compile(r"\b(ordered|authorized)\b.{0,90}\b(leave|depart|departure)\b|\bembassy\b.{0,40}\bsuspended (its )?operations\b"
+                    r"|\bnon-emergency U\.S\. government (employees|personnel)\b.{0,90}\b(not assigned|leave|left|depart)|\bonly essential U\.S\. government employees\b", re.I)
+
 def advisory(prev, now):
     x = next(x for x in get("https://cadataapi.state.gov/api/TravelAdvisories") if re.match(r"Cuba\b", x["Title"]))
     text = unescape(re.sub(r"<[^>]+>", " ", x["Summary"]))
     return dict(level=int(re.search(r"Level (\d)", x["Title"])[1]), updated=x["Updated"],
-                departure=bool(re.search(r"\b(ordered|authorized)\b.{0,90}\b(leave|depart|departure)\b", text, re.I | re.S)))
+                departure=bool(DEPART.search(re.sub(r"\s+", " ", text))))
 
 def flights(prev, now):
     out = []
@@ -93,7 +97,7 @@ def fleet(prev, now):
     place, ships = "", {}
     for part in re.split(r"(?=<h\d)", x["body"]):
         h = re.match(r"<h\d[^>]*>(.*?)</h\d>", part, re.S)
-        title = unescape(re.sub(r"<[^>]+>", "", h[1])).strip() if h else ""
+        title = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", h[1]))).strip() if h else ""
         if re.match(r"(In|Off|Near)\b", title):
             place = title
         text = re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", part)))
@@ -102,8 +106,17 @@ def fleet(prev, now):
                 ships.setdefault(hull, dict(name=name, hull=hull, place=place))
     if not ships:
         raise ValueError("nessuna nave riconosciuta nel bollettino")
-    near = [k for k, v in ships.items() if re.search(r"caribbean|cuba|guant|southern command|florida|gulf of (mexico|america)", v["place"], re.I)]
+    near = [k for k, v in ships.items() if re.search(r"caribbean|cuba|guant|southern command|florida|st\. thomas|virgin islands|puerto rico|san juan|curacao|curaçao|jamaica|bahamas|gulf of (mexico|america)", v["place"], re.I)]
     return dict(url=x["u"], issued=x["s"], ships=list(ships.values()), near=near)
+
+def notices(prev, now):
+    """Paesi per cui la FAA ha in vigore avvisi di sicurezza internazionali: Cuba, di norma, non c'è"""
+    b = raw("https://www.faa.gov/air_traffic/publications/us_restrictions").decode("utf-8", "replace")
+    part = re.search(r"<h2[^>]*>\s*International Security.*?</h2>(.*?)<h2", b, re.S)
+    names = [unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<li[^>]*>(.*?)</li>", part[1], re.S)] if part else []
+    if len(names) < 5:
+        raise ValueError("elenco FAA non riconosciuto")
+    return dict(list=names[:60], cuba=any(re.search(r"cuba|havana", x, re.I) for x in names))
 
 def route(prev, now):
     """Rotte obbligate verso Miami nel piano operativo della FAA"""
@@ -145,7 +158,7 @@ def official(prev, now):
         raise ValueError("nessuna fonte ufficiale leggibile")
     return dict(read=read, missing=[n for n in OFFICIAL if n not in read], list=sorted(found.values(), key=lambda x: -x["s"])[:12])
 
-SOURCES = dict(advisory=advisory, flights=flights, aircraft=aircraft, uk=uk, canada=canada, fleet=fleet, route=route, official=official)
+SOURCES = dict(advisory=advisory, flights=flights, aircraft=aircraft, uk=uk, canada=canada, fleet=fleet, route=route, notices=notices, official=official)
 
 LEVELS = ["nessun avviso particolare", "attenzione o alcune zone sconsigliate", "solo viaggi essenziali", "nessun viaggio"]
 
@@ -177,6 +190,9 @@ def changes(prev, new, now):
     a, b = pair("route")
     if a and bool(a["list"]) != bool(b["list"]):
         add("La FAA mette in programma rotte obbligate per Miami." if b["list"] else "Le rotte obbligate per Miami escono dal piano della FAA.", "https://nasstatus.faa.gov/")
+    a, b = pair("notices")
+    if a and a["cuba"] != b["cuba"]:
+        add("La FAA pubblica un avviso di sicurezza per i voli su Cuba." if b["cuba"] else "La FAA toglie l'avviso di sicurezza per i voli su Cuba.", "https://www.faa.gov/air_traffic/publications/us_restrictions")
     a, b = pair("fleet")
     if a and b["issued"] > a["issued"]:
         near = [x["name"] for x in b["ships"] if x["hull"] in b["near"]]
