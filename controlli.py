@@ -1,6 +1,6 @@
 """Controlli automatici su fonti pubbliche: avvisi di viaggio, voli FAA, aerei militari, flotta USA, comunicati ufficiali.
 Se una fonte non risponde restano i dati precedenti, con la loro ora."""
-import json, re, statistics, sys, time, urllib.error, urllib.request
+import json, re, statistics, sys, time, urllib.error, urllib.request, zlib
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -14,7 +14,9 @@ def raw(url):
     for last in (False, True):  # un secondo tentativo se la connessione cade
         try:
             with urllib.request.urlopen(req, timeout=15) as r:
-                return r.read(10_000_000)
+                b = r.read(10_000_000)
+            # alcuni siti rispondono compressi anche se non richiesto
+            return zlib.decompressobj(31).decompress(b, 20_000_000) if b[:2] == b"\x1f\x8b" else b
         except urllib.error.HTTPError:
             raise
         except OSError:
@@ -62,7 +64,9 @@ def aircraft(prev, now):
         hist.append([now, len(mil)])
     ready = len(before) >= 24 and now - hist[0][0] > DAY
     return dict(n=len(mil), hist=hist, usual=statistics.median(before) if ready else None, peak=max(before) if ready else None,
-                list=[dict(name=(x.get("flight") or x.get("r") or x["hex"]).strip(), type=x.get("t") or "") for x in mil][:12])
+                list=[dict(name=(x.get("flight") or x.get("r") or x["hex"]).strip(), type=x.get("t") or "") for x in mil][:12],
+                pos=[[round(x["lat"], 2), round(x["lon"], 2), round(x.get("track") or 0), (x.get("flight") or x.get("r") or x["hex"]).strip()]
+                     for x in mil if "lat" in x and "lon" in x][:40])
 
 def uk(prev, now):
     x = get("https://www.gov.uk/api/content/foreign-travel-advice/cuba")
