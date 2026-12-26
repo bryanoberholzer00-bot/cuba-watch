@@ -126,7 +126,7 @@ button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 <details id="more"><summary>Tutte le altre previsioni, fino a dicembre 2027</summary>
 
 <h3 style="margin-top:14px">Un secondo parere: Manifold</h3>
-<p class="lead">Un altro sito di previsioni, indipendente da Polymarket. Si gioca con moneta finta e i partecipanti sono pochi, quindi pesa meno. È utile perché guarda oltre il 31 dicembre, quando scadono le domande qui sopra.</p>
+<p class="lead">Un altro sito di previsioni, indipendente da Polymarket. Si gioca con moneta finta e i partecipanti sono pochi, quindi pesa meno. È utile perché ha scadenze diverse da quelle di Polymarket.</p>
 <div class="long" id="mani"></div>
 <h3 style="margin-top:34px">Polymarket, scadenze più lontane</h3>
 <p class="lead">Altre domande aperte su Polymarket, con scadenze più lontane. Dove è scritto "pochi scambi" bastano poche scommesse a spostare il numero: prendilo con cautela.</p>
@@ -202,7 +202,7 @@ const ora=d=>new Date(d).toLocaleString('it-IT',{day:'numeric',month:'long',hour
 // Data dell'ultima revisione a mano: aggiornala quando cambi testi e segnali.
 const REVIEWED=new Date(2026,11,26,23,10);
 const age=Math.floor((Date.now()-REVIEWED)/864e5);
-if(age>=2){$('answer').textContent='Al 26 dicembre no. Da allora questa risposta non è stata rivista.';$('old').hidden=false;$('old').textContent=`Attenzione: testi e segnali non vengono rivisti da ${age} giorni. Guarda le previsioni e le notizie qui sotto.`}
+if(age>=2){$('answer').textContent='Al 26 dicembre no. Da allora questa risposta non è stata rivista.';$('old').hidden=false;$('old').textContent=`I testi scritti a mano sono fermi a ${age} giorni fa. Notizie, previsioni e controlli automatici continuano ad aggiornarsi da soli.`;$('answer').after($('old'))}
 
 // Aerei militari dell'ultima lettura: triangoli gialli orientati secondo la rotta
 function planes(c){const l=c?.pos,ok=l&&Date.now()-c.at<108e5;$('planes').replaceChildren(...ok?l.map(([a,b,d,n])=>{const g=s('path',{d:'M0-13L9 10L0 5L-9 10Z',fill:'#ffd23f',stroke:'#10262b','stroke-width':1.5,transform:`translate(${X(b)} ${Y(a)}) rotate(${d||0})`});g.append(s('title',{},n));return g}):[]);
@@ -294,11 +294,19 @@ const V='cuba-visita';let was=null,cur={};try{was=JSON.parse(localStorage.getIte
 const base=was&&Date.now()-was.seen<18e5?was.prev:was&&{...was,prev:null};
 function visit(){if(!('level'in cur)||!('strike'in cur||'none'in cur))return;try{localStorage.setItem(V,JSON.stringify({...cur,seen:Date.now(),prev:base}))}catch{}
  if(!base)return;const r=[];
- for(const[k,t]of[['strike','Attacco'],['invade','Invasione']])if(base[k]!=null&&cur[k]!=null){const a=Math.round(base[k]*100),b=Math.round(cur[k]*100);if(a!=b)r.push(`${t}: ${al(base[k],'da')} ${al(cur[k])}.`)}
+ for(const[k,t]of[['strike','Attacco'],['invade','Invasione']])if(base[k]!=null&&cur[k]!=null&&(!base[k+'E']||base[k+'E']==cur[k+'E'])){const a=Math.round(base[k]*100),b=Math.round(cur[k]*100);if(a!=b)r.push(`${t}: ${al(base[k],'da')} ${al(cur[k])}.`)}
  if(base.level&&cur.level&&base.level!=cur.level)r.push(`Avviso di viaggio americano: dal livello ${base.level} al ${cur.level}.`);
  const f=(cur.tfr||[]).filter(x=>!(base.tfr||[]).includes(x)).length;if(base.tfr&&f)r.push(f==1?'Un nuovo divieto di volo in Florida o Porto Rico.':`${f} nuovi divieti di volo in Florida o Porto Rico.`);
  $('since').hidden=!r.length;$('since').replaceChildren(el('strong',{textContent:`Che cosa è cambiato dalla tua ultima visita (${fa(base.seen)})`}),el('ul',{},...r.map(t=>el('li',{textContent:t}))))}
-function brief(l){const q=l.filter(o=>o.k!='clash');$('brief').hidden=!q.length;$('brief').replaceChildren(...q.map(o=>el('span',{},el('b',{textContent:pc(o.p)}),`${o.k=='strike'?'attacco':'invasione'} entro il ${new Date(o.end).toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'America/New_York'})}`,el('em',{textContent:su(o.p)}))),el('small',{textContent:'Secondo chi scommette su Polymarket.'}));
+// Domande con scadenza ad almeno tre settimane: servono quando quelle su attacco e invasione stanno per scadere o sono scadute
+let farQ=[];
+const FAR=[[/^Cuba leader Miguel D.az-Canel in US custody/i,'il presidente cubano in mano agli Stati Uniti'],[/^Cuban regime falls/i,'la caduta del governo cubano']];
+const far2=d=>FAR.map(([re,t])=>{const m=(d.events||[]).flatMap(e=>e.markets||[]).filter(m=>re.test(m.question||'')&&!m.closed&&m.outcomePrices&&+m.volume>5e4&&Date.parse(m.endDate)>Date.now()+21*864e5).sort((a,b)=>Date.parse(a.endDate)-Date.parse(b.endDate))[0];return m&&{t,p:+JSON.parse(m.outcomePrices)[0],end:m.endDate}}).filter(Boolean);
+const fin=(e,y)=>new Date(e).toLocaleDateString('it-IT',{day:'numeric',month:'long',...y&&{year:'numeric'},timeZone:'America/New_York'});
+function brief(l){const q=l.filter(o=>o.k!='clash'),days=q.length?Math.floor((Date.parse(q[0].end)-Date.now())/864e5):0,f=farQ[0],
+ big=q.length?q.map(o=>[o.p,`${o.k=='strike'?'attacco':'invasione'} entro il ${fin(o.end)}`]):farQ.map(o=>[o.p,`${o.t.replace(/^(il|la) /,'')} entro il ${fin(o.end,1)}`]);
+ $('brief').hidden=!big.length;$('brief').replaceChildren(...big.map(([p,x])=>el('span',{},el('b',{textContent:pc(p)}),x,el('em',{textContent:su(p)}))),
+  el('small',{textContent:'Secondo chi scommette su Polymarket.'+(q.length?days<=10?` ${days>1?`Mancano ${days} giorni`:days?'Manca un giorno':'Manca meno di un giorno'} alla scadenza: questi numeri tendono a scendere da soli, anche se il rischio resta uguale.${f?` Guardando più avanti, ${f.t} entro il ${fin(f.end,1)} è ${al(f.p)}.`:''}`:'':' Ora non ci sono domande aperte su un attacco o un\'invasione: queste sono le più vicine.')}));
  document.title=q.length?`${pc(q[0].p)} ${q[0].k=='strike'?'attacco':'invasione'}, Cuba`:'Cuba, stato di allerta'}
 let seenK='',mem={},hist=SNAPSHOT.history,last=[],yes=[],sg=null;
 const pc=p=>p<.01?'<1%':p>.99?'>99%':Math.round(p*100)+'%';
@@ -333,7 +341,7 @@ function alarm(){const G=yes.map(k=>`Polymarket ha chiuso con un Sì la domanda 
  if(a?.departure)G.push('L\'avviso di viaggio americano parla di partenza del personale da Cuba.');else if(a?.level>2)r.push(`Il governo americano ha portato l'avviso su Cuba al livello ${a.level} su 4.`);
  if(f?.list.some(x=>x.cuba))G.push('Un divieto di volo della FAA nomina Cuba o lo stretto della Florida.');
  for(const[k,n]of[['uk','Londra'],['canada','Ottawa']])if(sg?.[k]?.level>2)r.push(`${n} sconsiglia ormai qualsiasi viaggio a Cuba.`);if(sg?.fleet?.near.length)r.push('Una portaerei o una grande nave da sbarco americana è segnalata vicino a Cuba.');
- board();ring(G);const big=G.length>0,all=[...G,...r],on=all.length>0,key=all.join();$('top').hidden=$('answer').hidden=big;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;$('alarm').className=big?'big':'';
+ board();ring(G);if(age>=2&&A)$('answer').textContent=A.l.length?'Alcune notizie parlano di un attacco: controlla i titoli.':'Oggi nessuna testata principale dà un attacco per avvenuto.';const big=G.length>0,all=[...G,...r],on=all.length>0,key=all.join();$('top').hidden=$('answer').hidden=big;$('alarm').hidden=!on;if($('alarm').dataset.k==key)return;$('alarm').dataset.k=key;$('alarm').className=big?'big':'';
  $('alarm').replaceChildren(...on?[el('strong',{textContent:big?'La situazione sta cambiando: guarda le notizie':'Novità da seguire'}),el('ul',{},...all.map(t=>el('li',{textContent:t}))),big?'Il 26 dicembre non risultava alcuna invasione né un attacco, ma quel testo può essere superato. ':'',el('a',{href:'#notizie',textContent:'Vai alle ultime notizie'})]:[])}
 // Il quadro: 0 nessun segnale, 1 da seguire, 2 allarme, null dato mancante. Le righe con H sono scritte a mano.
 const H=' (al 26 dicembre)',PL={'In Japan':'in Giappone','In the Arabian Sea':'nel Mar Arabico','In the Mediterranean Sea':'nel Mediterraneo','In the Red Sea':'nel Mar Rosso','In the Caribbean Sea':'nei Caraibi','In the Western Atlantic':'nell\'Atlantico occidentale','In the Atlantic Ocean':'nell\'Atlantico','In the Eastern Pacific':'nel Pacifico orientale','In the South China Sea':'nel Mar Cinese Meridionale','In the Philippine Sea':'nel Mare delle Filippine','In the Indian Ocean':'nell\'Oceano Indiano','In the North Sea':'nel Mare del Nord'},where=p=>PL[p]||(/Thailand/.test(p)?'in Thailandia':'')||p.replace(/^In (the )?/,'');
@@ -352,7 +360,7 @@ function board(){const{fleet:n,flights:f,route:o,advisory:a,uk,canada:c}=sg||{},
  ['Personale americano a Cuba',a?a.departure||a.level>2?2:0:null,a?(a.departure?'L\'avviso parla di partenza del personale.':`Nessun ordine di partenza. Avviso di viaggio al livello ${a.level} su 4.`):no,'L\'ordine di lasciare L\'Avana.'],
  ['Avvisi di altri Paesi',uk||c?Math.max(uk?.level??0,c?.level??0)>2?2:Math.max(uk?.level??0,c?.level??0)>1?1:0:null,uk||c?[uk&&`Regno Unito: ${ADV[uk.level]}.`,c&&`Canada: ${ADV[c.level]}.`].filter(Boolean).join(' ')+(Math.max(uk?.level??0,c?.level??0)!=2?'':' Il motivo sono soprattutto le carenze di cibo, carburante e luce.'):no,'L\'invito a non partire affatto, o ad andarsene subito.'],
  ['Diplomazia',1,'Trump dice che i contatti continuano, ma Colombia e Trinidad e Tobago hanno preso le distanze da Cuba'+H+'.','Fine dichiarata dei contatti, altre ambasciate svuotate.'],
- ['Chi scommette',big.length?top>=HIGH?2:top>=.1||last.some(x=>x.day>=JUMP-1e-9)?1:0:null,big.length?big.map(x=>`${x.k=='strike'?'Attacco':'Invasione'} ${al(x.p)}`).join(', ').replace(', Inv',', inv')+` entro il ${giorno(big[0].end)}.`:no,'Una probabilità di almeno il 50%.']];
+ ['Chi scommette',big.length?top>=HIGH?2:top>=.1||last.some(x=>x.day>=JUMP-1e-9)?1:0:null,big.length?big.map(x=>`${x.k=='strike'?'Attacco':'Invasione'} ${al(x.p)}`).join(', ').replace(', Inv',', inv')+` entro il ${giorno(big[0].end)}.`:polyAt?`Nessuna domanda aperta su un attacco o un'invasione.${farQ[0]?` La più vicina, ${farQ[0].t} entro il ${fin(farQ[0].end,1)}, è ${al(farQ[0].p)}.`:''}`:no,'Una probabilità di almeno il 50%.']];
  const T=['Nessun segnale','Da seguire','Allarme'],k=i=>R.filter(x=>x[1]===i).length,m=k(null);
  $('count').textContent=`${k(2)?`${k(2)} in allarme`:'Nessun allarme'}, ${k(1)} da seguire, ${k(0)} senza segnali${m?`, ${m} senza dati`:''}.`;
  const Z=[[2,'Allarme'],[1,'Da seguire'],[0,'Nessun segnale'],[null,'Senza dati']].map(([i,n])=>[n,R.filter(x=>x[1]===i)]).filter(x=>x[1].length),zk=JSON.stringify(Z.map(([n,l])=>[n,l.map(x=>x[0])]));
@@ -408,8 +416,8 @@ function draw(){const v=$('chart'),w=v.clientWidth,h=270,L=40,R=52,T=14,B=28;v.r
  scale={S,L,R,T,B,w,h,x,y,a,b};let prev=null;for(const[d,c]of S){const e=d[d.length-1];let ty=y(e[1])+5;if(prev!=null&&Math.abs(ty-prev)<16)ty=prev+(ty>=prev?16:-16);prev=ty;
   v.append(s('path',{d:'M'+d.map(q=>x(q[0]).toFixed(1)+' '+y(q[1]).toFixed(1)).join('L'),fill:'none',stroke:c,'stroke-width':3,'stroke-linejoin':'round'}),s('text',{x:w-R+8,y:ty,style:`fill:${c};font-weight:700;font-size:15px`},pc(e[1])))}}
 async function history(l){for(const o of l.filter(o=>o.k!='clash'))try{const d=await get(`https://data-api.polymarket.com/v2/prices-history?token_id=${o.token}&interval=1m&bucket_seconds=10800&limit=1000`);const q=d.data.map(q=>[+q.timestamp,+q.price]).filter(q=>q.every(isFinite));if(q.length>1)hist={...hist,[o.k]:q}}catch{}draw()}
-async function markets(h){try{const d=await get('https://gamma-api.polymarket.com/public-search?q=cuba&limit_per_type=50&events_status=active'),l=parse(d);long(d);brief(l);for(const o of l)cur[o.k]=o.p;if(!l.length)cur.none=1;visit();
-  last=l;polyAt=Date.now();alarm();sources();resolved(l);
+async function markets(h){try{const d=await get('https://gamma-api.polymarket.com/public-search?q=cuba&limit_per_type=50&events_status=active'),l=parse(d);long(d);farQ=far2(d);brief(l);for(const o of l){cur[o.k]=o.p;cur[o.k+'E']=o.end}if(!l.length)cur.none=1;visit();
+  polyAt=Date.now();last=l;alarm();sources();resolved(l);
   if(l.length){odds(l);$('trend').hidden=false;$('state').textContent=`Prezzi dal vivo, aggiornati alle ${new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}.`;if(h)history(l)}
   else{odds([]);$('more').open=true;$('trend').hidden=true;$('state').textContent='Nessun mercato aperto su un attacco o un\'invasione: quelli precedenti sono scaduti.'}}
  catch{if(last.length)$('state').textContent='Connessione a Polymarket persa: i prezzi mostrati sono gli ultimi ricevuti.';else{odds(SNAPSHOT.markets);$('long').textContent='Non disponibili: Polymarket non risponde.';$('state').textContent=`Polymarket non risponde (in alcune reti è bloccato). Questi prezzi sono del ${ora(SNAPSHOT.at)}.`}}}
